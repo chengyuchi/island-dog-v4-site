@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>島犬神隊友・決選展示站｜三站戲劇場</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+/* ============================================================
+   模式Ⅲ 三站戲劇場〈下車的理由〉
+   所有展示行逐字取自 site_design/劇場腳本.md（其來源為 v2 §3-3bis
+   與頁06／頁07 版面原句）；本檔只負責切分呈現、出現時機與互動。
+   動效時長／緩動全部引用 shared/tokens.css 的動效 tokens。
+   ============================================================ */
+
+html,body{width:100%;height:100%;overflow:hidden;}
+body{background:var(--shell-bg);font-family:var(--font-sans);color:var(--ink);
+     -webkit-font-smoothing:antialiased;}
+.fit-wrap{position:fixed;left:0;top:0;right:0;bottom:0;}
+.fit-stage{background:var(--paper);
+           box-shadow:0 0 0 1px rgba(220,198,148,.20),0 18px 60px rgba(0,0,0,.5);}
+
+.slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+/* ---- 頁首／頁尾 ---- */
+.head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+.head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+.head .rt{display:flex;align-items:center;gap:18px;}
+.head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+.dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+.ticks{position:relative;z-index:2;height:11px;
+  background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+.foot{position:absolute;left:var(--M);right:var(--M);bottom:52px;z-index:9;
+      display:flex;align-items:flex-end;justify-content:space-between;
+      border-top:1.5px solid var(--blue);padding-top:14px;}
+.foot .tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;
+           padding:7px 20px 7px 24px;}
+.foot .fr{display:flex;align-items:center;gap:18px;}
+.foot .pg{font-family:var(--font-num);font-size:32px;line-height:1;color:var(--blue);letter-spacing:.04em;}
+.foot .pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+.stampnote{font-size:15px;letter-spacing:.16em;color:var(--red);
+           border:1px solid var(--red);padding:7px 16px;background:var(--paper-lt);}
+
+.shellbtn{border:1px solid var(--blue);background:var(--paper-lt);cursor:pointer;
+          font-family:var(--font-sans);font-size:12.5px;letter-spacing:.18em;color:var(--blue);
+          padding:6px 14px;
+          transition:background-color var(--d-base) var(--ease-out),color var(--d-base) var(--ease-out);}
+.shellbtn:hover{background:var(--blue);color:var(--paper);}
+.shellbtn[hidden]{display:none;}
+
+/* ============================================================
+   場景層：場景橫移（§2-2）
+   ============================================================ */
+.stagearea{position:absolute;left:var(--M);right:var(--M);top:172px;height:750px;z-index:2;}
+.scene{position:absolute;left:0;top:0;right:0;bottom:0;
+       opacity:0;visibility:hidden;transform:translateX(6%);
+       transition:opacity var(--d-move) var(--ease-inout),
+                  transform var(--d-move) var(--ease-inout),
+                  visibility 0s linear var(--d-move);}
+.scene.is-on{opacity:1;visibility:visible;transform:translateX(0);
+       transition:opacity var(--d-move) var(--ease-inout),
+                  transform var(--d-move) var(--ease-inout),
+                  visibility 0s linear 0s;}
+.scene.is-back{transform:translateX(-6%);}
+
+/* ---- 開場聲明卡（純聲明，無配圖）---- */
+.opening{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;
+         text-align:center;}
+.redline{display:inline-flex;align-items:center;gap:14px;border:1.5px solid var(--red);
+         background:rgba(244,236,213,.7);padding:13px 26px;}
+.redline i{font-style:normal;width:6px;height:6px;background:var(--red);display:block;flex:none;}
+.redline span{font-size:19px;line-height:1.5;letter-spacing:.06em;color:var(--red);}
+.opening h1{margin-top:46px;font-family:var(--font-display);font-size:62px;line-height:1.34;
+            font-weight:400;letter-spacing:.02em;color:var(--ink);}
+.opening h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+.opening h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:6px;
+                       background:var(--red);opacity:.92;}
+.opening .go{margin-top:54px;}
+
+/* ---- 四節：左台詞（可翻面）／右配圖 ---- */
+.duo{display:grid;grid-template-columns:1030px 1fr;column-gap:var(--G);height:100%;}
+
+/* 翻面卡（§3） */
+.flip{position:relative;height:712px;perspective:1600px;}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+         transition:transform var(--d-flip) var(--ease-inout);}
+.flip.is-flipped .flip-in{transform:rotateY(180deg);}
+.face{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;
+      border-top:2px solid var(--blue);padding:20px 2px 0;overflow:hidden;}
+.face.back{transform:rotateY(180deg);background:var(--paper-lt);
+           border-top:2px solid var(--blue);padding:20px 22px 0;}
+
+/* 站牌卡（沿頁06 樣式） */
+.stationcard{display:flex;align-items:center;gap:20px;margin-bottom:14px;}
+.stcard{border:1.5px solid var(--blue);background:var(--paper-lt);padding:9px 24px;text-align:center;min-width:280px;}
+.stcard .nm{font-size:29px;letter-spacing:.1em;color:var(--ink);}
+.stcard .rom{margin-top:5px;font-family:var(--font-num);font-size:12.5px;letter-spacing:.28em;color:var(--ink-60);}
+.stcard .fn{margin-top:5px;font-size:11.5px;letter-spacing:.22em;color:var(--red);}
+.stmark{width:88px;height:88px;border-radius:50%;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;flex:none;text-align:center;
+        border:2px solid var(--red);color:var(--red);}
+.stmark.dash{border-style:dashed;opacity:.66;}
+.stmark .t{font-family:var(--font-seal);font-size:21px;letter-spacing:.08em;line-height:1.1;}
+.stmark .s{margin-top:3px;font-size:8px;letter-spacing:.1em;}
+.stnote{margin-left:auto;text-align:right;font-size:12px;line-height:1.6;letter-spacing:.04em;color:var(--ink-40);max-width:330px;}
+
+/* 台詞逐行浮現（§2-1） */
+.lines{border-top:1px solid var(--rule);padding-top:12px;}
+.ln{opacity:0;}
+.ln.is-run{animation:lineIn var(--d-line) var(--ease-out) both;}
+.ln.is-done{opacity:1;transform:none;animation:none;}
+@keyframes lineIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.ln.narr{margin-top:10px;font-size:22px;line-height:1.56;letter-spacing:.02em;color:var(--ink-80);}
+.ln.say,.ln.meet{position:relative;margin-top:14px;padding-left:34px;
+                 font-size:32px;line-height:1.46;letter-spacing:.02em;color:var(--ink);}
+.ln.say::before,.ln.meet::before{content:"";position:absolute;left:0;top:22px;width:22px;height:3px;}
+.ln.say::before{background:var(--red);}
+.ln.meet::before{background:var(--blue);}
+.ln.meet{font-size:28px;color:var(--ink-80);}
+.ln.sys{margin-top:16px;display:flex;align-items:center;gap:14px;
+        border-left:3px solid var(--red);padding:6px 0 6px 16px;
+        font-size:25px;letter-spacing:.03em;color:var(--ink);}
+.shard{width:16px;height:16px;flex:none;border:1.5px solid var(--red);background:transparent;
+       transition:background-color var(--d-slow) var(--ease-out);}
+.ln.sys.is-lit .shard{background:var(--red);}
+.ln.anno{margin-top:10px;font-size:15px;letter-spacing:.06em;color:var(--ink-40);}
+
+/* 02 節：玩家選擇 */
+.ln.pick{margin-top:17px;font-size:17px;letter-spacing:.16em;color:var(--blue);}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;}
+.choice{border:1.5px dashed var(--red);background:rgba(255,255,255,.42);padding:11px 13px;
+        font-family:var(--font-sans);font-size:16px;line-height:1.42;letter-spacing:.02em;
+        color:var(--ink-80);cursor:pointer;text-align:left;
+        transition:background-color var(--d-base) var(--ease-out),
+                   border-color var(--d-base) var(--ease-out),color var(--d-base) var(--ease-out);}
+.choice:hover{background:var(--paper-lt);border-style:solid;}
+.choice.is-picked{background:var(--ticket);border-style:solid;border-color:var(--red);color:var(--ink);}
+.choice .cl{display:block;font-family:var(--font-num);font-size:12px;letter-spacing:.2em;
+            color:var(--red);margin-bottom:7px;}
+
+.outcome{margin-top:13px;border:1.5px solid var(--blue);background:var(--paper-lt);
+         opacity:0;visibility:hidden;
+         transition:opacity var(--d-base) var(--ease-out),visibility 0s linear var(--d-base);}
+.outcome.is-on{opacity:1;visibility:visible;transition:opacity var(--d-base) var(--ease-out),visibility 0s linear 0s;}
+.outcome .ohd{background:var(--blue);color:var(--paper);font-size:14px;letter-spacing:.22em;padding:8px 16px;}
+.outcome .obd{padding:10px 16px;font-size:21px;line-height:1.46;letter-spacing:.02em;color:var(--ink-80);}
+
+/* ---- 翻面背面：頁07 對照 ---- */
+.back .bhd{display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:1.5px solid var(--blue);}
+.back .bhd .k{font-size:12.5px;letter-spacing:.28em;color:var(--red);white-space:nowrap;}
+.back .bhd .t{font-size:26px;line-height:1.4;letter-spacing:.02em;color:var(--ink);}
+.back .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;margin-top:24px;}
+.back .col{border-top:2px solid var(--blue);padding-top:13px;}
+.back .col.r{border-top-color:var(--red);}
+.back .col .ck{font-size:19px;letter-spacing:.08em;color:var(--blue);font-weight:600;}
+.back .col.r .ck{color:var(--red);}
+.back .col .cs{margin-top:5px;font-size:11.5px;letter-spacing:.18em;color:var(--ink-40);}
+.back .col .cv{margin-top:18px;font-size:25px;line-height:1.55;letter-spacing:.02em;color:var(--ink-80);}
+.back .pickmark{margin-top:18px;display:inline-flex;align-items:center;gap:10px;
+                border:1px solid var(--red);padding:6px 14px;font-size:13px;letter-spacing:.16em;color:var(--red);}
+.back .pickmark[hidden]{display:none;}
+.back .bfoot{position:absolute;left:22px;right:22px;bottom:18px;}
+.back .bnode{display:inline-block;border:1px solid var(--blue);padding:4px 12px;
+             font-family:var(--font-num);font-size:13px;letter-spacing:.14em;color:var(--blue);margin-bottom:12px;}
+
+/* ---- 右欄：配圖與圖說 ---- */
+.rcol{position:relative;}
+.window{position:relative;border:1px solid var(--rule);padding:9px;background:var(--ticket-lt);
+        box-shadow:0 1px 0 rgba(60,45,20,.10);}
+.window .inner{position:relative;width:100%;height:452px;overflow:hidden;border:1px solid rgba(28,74,88,.28);}
+.window img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;}
+.capt{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;gap:20px;}
+.capt .l{font-size:15.5px;line-height:1.5;letter-spacing:.06em;color:var(--blue);}
+.capt .r{font-size:11px;letter-spacing:.18em;color:var(--ink-60);white-space:nowrap;}
+.rnote{margin-top:26px;border-left:3px solid var(--red);padding:4px 0 4px 16px;
+       font-size:14px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+/* ---- 結尾總覽 ---- */
+.wrapup{height:100%;display:flex;flex-direction:column;justify-content:center;}
+.wrapup .wh{display:flex;align-items:baseline;gap:18px;margin-bottom:8px;}
+.wrapup .wh .k{font-size:13px;letter-spacing:.3em;color:var(--red);}
+.wrapup .wh .t{font-size:32px;letter-spacing:.06em;color:var(--ink);}
+.axis{margin-top:30px;display:grid;grid-template-columns:repeat(6,1fr);gap:0;border-top:2px solid var(--blue);}
+.ax{position:relative;padding:20px 18px 22px;border-right:1px solid var(--rule);}
+.ax:last-child{border-right:none;}
+.ax .n{font-family:var(--font-num);font-size:15px;letter-spacing:.08em;color:var(--red);}
+.ax .t{margin-top:9px;font-size:24px;letter-spacing:.03em;color:var(--ink-80);}
+.ax .v{margin-top:14px;border:1px solid var(--rule-d);background:var(--paper-lt);
+       padding:5px 11px;display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--ink-40);}
+.axnote{margin-top:16px;font-size:15px;letter-spacing:.06em;color:var(--red);}
+.endcard{margin-top:34px;border-left:3px solid var(--blue);padding:6px 0 6px 20px;
+         font-size:25px;line-height:1.5;letter-spacing:.03em;color:var(--ink-80);}
+.endcard b{font-weight:600;color:var(--blue);}
+
+/* ---- 控制列 ---- */
+.controls{position:absolute;left:var(--M);right:var(--M);top:934px;z-index:5;
+          display:flex;align-items:center;gap:14px;}
+.ctl{border:1.5px solid var(--blue);background:var(--paper-lt);cursor:pointer;
+     font-family:var(--font-sans);font-size:15px;letter-spacing:.16em;color:var(--blue);
+     padding:10px 22px;
+     transition:background-color var(--d-base) var(--ease-out),color var(--d-base) var(--ease-out);}
+.ctl:hover{background:var(--blue);color:var(--paper);}
+.ctl.r{border-color:var(--red);color:var(--red);}
+.ctl.r:hover{background:var(--red);color:var(--paper);}
+.ctl[hidden]{display:none;}
+.ctlhint{margin-left:auto;font-size:13px;letter-spacing:.1em;color:var(--ink-60);}
+.ctlhint kbd{font-family:var(--font-num);font-size:12.5px;border:1px solid var(--rule-d);
+             border-bottom-width:2px;background:var(--paper-lt);padding:2px 8px;margin:0 3px;color:var(--blue);}
+
+/* ============================================================
+   §3 reduced-motion：取消 3D，改為瞬切兩欄靜態對照
+   ============================================================ */
+.no-motion .flip-in{transform-style:flat !important;}
+.no-motion .face{position:relative;height:auto;}
+.no-motion .face.back{display:none;border-left:1px solid var(--rule);}
+.no-motion .flip.is-flipped .flip-in{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;}
+.no-motion .flip.is-flipped .face.back{display:block;background:var(--paper-lt);}
+.no-motion .back .bfoot{position:relative;left:auto;right:auto;bottom:auto;margin-top:22px;}
+/* 雙欄時正面只剩一半寬，站牌列改為換行排版，戳章附註移到下一行 */
+.no-motion .flip.is-flipped .stationcard{flex-wrap:wrap;}
+.no-motion .flip.is-flipped .stnote{margin-left:0;margin-top:10px;text-align:left;max-width:100%;}
+</style>
+</head>
+<body class="shell-reset" data-mode="scenario" data-root="../">
+
+<div class="fit-wrap" id="fitWrap">
+<div class="fit-stage" id="fitStage">
+<div class="slide">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選互動展示站　三站戲劇場</div>
+    <div class="rt">
+      <button type="button" class="shellbtn" id="backDeck" hidden>返 回 簡 報</button>
+      <span class="num" id="headNum">下 車 的 理 由</span>
+    </div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="stagearea" id="stageArea"></div>
+
+  <div class="controls">
+    <button type="button" class="ctl" id="prevBtn">上 一 節</button>
+    <button type="button" class="ctl" id="nextBtn">下 一 節</button>
+    <button type="button" class="ctl r" id="flipBtn">翻 面</button>
+    <button type="button" class="ctl" id="replayBtn" hidden>重 播</button>
+    <button type="button" class="ctl" id="homeBtn" hidden>回 入 口</button>
+    <span class="ctlhint">
+      <kbd>→</kbd>下一節／台詞快進　<kbd>←</kbd>上一節　<kbd>V</kbd>翻面　<kbd>Esc</kbd>上一層
+    </span>
+  </div>
+
+  <div class="foot">
+    <div class="tag">三 站 戲 劇 場</div>
+    <div class="fr">
+      <span class="stampnote">設 計 示 意 ・ 非 實 績</span>
+      <span class="pg" id="footPg">00<s>／03</s></span>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+</div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     劇本資料：逐字取自 site_design/劇場腳本.md
+     （來源為 v2 §3-3bis 與頁06／頁07 版面原句，一字未改）
+     ============================================================ */
+
+  /* 頁07 翻面對照的固定欄頭與聲明（劇場腳本 §5） */
+  var FLIP = {
+    title: '同一場戲翻到背面：營運端讀到的是曝光、領取、到站、核銷。',
+    leftK: '玩家讀到的',   leftS: '第 6 頁原句摘句',
+    rightK: '營運端讀到的', rightS: '漏斗事件',
+    redline: '路線待定、結構已定；以下為功能站名，非虛構站名。'
+  };
+
+  var SCENES = [
+    /* ---- 0 開場聲明卡 ---- */
+    {
+      key: '00op', kind: 'opening', pg: '——',
+      redline: '路線待定、結構已定——以下為功能站名，非虛構站名；實地可行性確認後填入真實站名。',
+      h1: ['一場三站的戲：玩家讀到的，是一個', '下車的理由', '。']
+    },
+
+    /* ---- 1 節 00 出發前（家） ---- */
+    {
+      key: '00', kind: 'act', pg: '00',
+      st: { nm: '00｜出發前（家）', rom: 'START', fn: '出　發　欄' },
+      mark: { t: '出　發', s: '', dash: false },
+      img: '../assets/ghibli-entrance.jpg',
+      alt: '玄關出發',
+      capt: '00｜出發前（家）・概念示意（AI 輔助插畫，非實拍）。',
+      lines: [
+        { t: '記憶拼到八成，島犬在玄關口踱步。', c: 'narr' },
+        { t: '「今天的風，聞起來像要出遠門。」', c: 'say' },
+        { t: '（80% 缺口成為出遊邀請）', c: 'anno' }
+      ],
+      flipLeft: '「今天的風，聞起來像要出遠門。」',
+      flipRight: '路線頁曝光、任務領取事件'
+    },
+
+    /* ---- 2 節 01 熱門入口站 ---- */
+    {
+      key: '01', kind: 'act', pg: '01',
+      st: { nm: '01｜熱門入口站', rom: 'ENTRY', fn: '功 能 站 名' },
+      mark: { t: '未　到', s: '', dash: true },
+      img: '../assets/ghibli-platform-wait.jpg',
+      alt: '月台等車',
+      capt: '01｜熱門入口站・概念示意（AI 輔助插畫，非實拍）。',
+      lines: [
+        { t: '人潮、廣播、月台便當的熱氣。', c: 'narr' },
+        { t: '島犬鑽過旅客的腿邊，在柱子旁停下。', c: 'narr' },
+        { t: '「大家都要去很遠的地方——我們也是嗎？」', c: 'say' },
+        { t: '玩家領取任務憑證，島犬耳朵豎起。', c: 'narr' },
+        { t: '（從人最多的地方出發，世界觀導入）', c: 'anno' }
+      ],
+      flipLeft: '熱門入口站——領取任務憑證',
+      flipRight: '活動碼領取、進站事件'
+    },
+
+    /* ---- 3 節 02 中段冷門站（三選擇分歧） ---- */
+    {
+      key: '02', kind: 'act', pg: '02', choices: true,
+      st: { nm: '02｜中段冷門站', rom: 'MID', fn: '功 能 站 名' },
+      mark: { t: '未　到', s: '', dash: true },
+      img: '../assets/ghibli-platform-granny.jpg',
+      alt: '月台阿嬤相遇',
+      capt: '02｜中段冷門站・概念示意（AI 輔助插畫，非實拍）。',
+      lines: [
+        { t: '下車的只有你和牠。', c: 'narr' },
+        { t: '月台安靜得能聽見電線的嗡鳴。', c: 'narr' },
+        { t: '一位提著菜籃等對向區間車的阿嬤朝島犬笑了笑：', c: 'narr' },
+        { t: '「這站很久沒有狗下車了。」', c: 'meet' },
+        { t: '島犬忽然停步——', c: 'narr' },
+        { t: '「有人曾經在這裡，把行李放下來又拿起來，放下來又拿起來。」', c: 'say' },
+        { t: '玩家選擇：', c: 'pick' }
+      ],
+      opts: [
+        { cl: 'A', t: '坐在候車椅上聽完',       hd: '選擇改變故事狀態', bd: '聽完者取得完整回憶音檔' },
+        { cl: 'B', t: '讀站房外的舊站牌',       hd: '選擇改變故事狀態', bd: '讀站牌者解鎖這一站的圖鑑補充頁' },
+        { cl: 'C', t: '為牠在站名牌前拍一張照', hd: '選擇改變故事狀態', bd: '拍照者的照片成為圖鑑封面並觸發島犬的額外台詞' }
+      ],
+      anno: '（冷門站是劇情的正主，不是路過；任務動作全程不需站務人員參與）',
+      flipLeft: '中段冷門站——聽完／讀站牌／拍照',
+      flipRight: '到站驗證（去重）、選擇分歧紀錄'
+    },
+
+    /* ---- 4 節 03 終點站 ---- */
+    {
+      key: '03', kind: 'act', pg: '03',
+      st: { nm: '03｜終點站', rom: 'TERMINUS', fn: '功 能 站 名' },
+      mark: { t: '到　着', s: '現 場 核 銷', dash: false },
+      img: '../assets/ghibli-seaview.jpg',
+      alt: '車窗海景',
+      capt: '03｜終點站・概念示意（AI 輔助插畫，非實拍）。',
+      lines: [
+        { t: '核心碎片亮起：〈下車的理由〉。', c: 'sys' },
+        { t: '島犬把頭靠在玩家腿邊。', c: 'narr' },
+        { t: '「原來不是每個人都要去很遠的地方。有人只是想回來。」', c: 'say', slow: true },
+        { t: '（遷徙主題的情感收束）', c: 'anno' }
+      ],
+      flipLeft: '核心碎片亮起：〈下車的理由〉',
+      flipRight: '有效核銷＝不重複帳號＋指定時間窗＋合法錨點＋任務完成'
+    },
+
+    /* ---- 5 結尾總覽 ---- */
+    {
+      key: 'end', kind: 'wrapup', pg: '——',
+      axis: ['日常養成', '達到 80%', '選擇路線', '票券／任務', '現場解鎖', '分享與再進場'],
+      axnote: '指標值待 MVP 量測・現階段一律留空',
+      endcard: ['劇本不是背景說明：玩家的票、移動與選擇，', '必須改變故事如何被看見', '。']
+    }
+  ];
+
+  /* 頁06 戳章欄位附註（原句） */
+  var STNOTE = '戳章欄位對應 00 出發與 03 到着；01、02 於實地核銷後補蓋。「島犬站」等名稱為世界觀設定用名，非真實站名。';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    wrap: $('fitWrap'), stage: $('fitStage'), area: $('stageArea'),
+    prevBtn: $('prevBtn'), nextBtn: $('nextBtn'), flipBtn: $('flipBtn'),
+    replayBtn: $('replayBtn'), homeBtn: $('homeBtn'),
+    footPg: $('footPg'), headNum: $('headNum'), backDeck: $('backDeck')
+  };
+
+  var nodes = [];        /* 每節的 DOM 與狀態 */
+  var cur = 0;
+  var picked = null;     /* 02 節所選分支 A／B／C */
+  var timers = [];
+
+  function later(ms, fn) { var t = Site.after(ms, fn); if (t) { timers.push(t); } return t; }
+  function clearTimers() { timers.forEach(function (t) { if (t) { clearTimeout(t); } }); timers = []; }
+
+  /* ============================================================
+     建構場景
+     ============================================================ */
+  function elem(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+
+  function buildOpening(d) {
+    var box = elem('div', 'opening');
+    var rl = elem('div', 'redline');
+    rl.appendChild(elem('i'));
+    rl.appendChild(elem('span', null, d.redline));
+    box.appendChild(rl);
+
+    var h1 = elem('h1');
+    h1.appendChild(document.createTextNode(d.h1[0]));
+    h1.appendChild(elem('span', 'hl', d.h1[1]));
+    h1.appendChild(document.createTextNode(d.h1[2]));
+    box.appendChild(h1);
+
+    var go = elem('div', 'go');
+    var b = elem('button', 'ctl', '下 一 節');
+    b.type = 'button';
+    b.addEventListener('click', function () { step(1); });
+    go.appendChild(b);
+    box.appendChild(go);
+    return { root: box, lines: [], flip: null };
+  }
+
+  function buildAct(d) {
+    var duo = elem('div', 'duo');
+
+    /* ---- 左：翻面卡 ---- */
+    var flip = elem('div', 'flip');
+    var inner = elem('div', 'flip-in');
+
+    /* 正面 */
+    var front = elem('div', 'face front');
+    var sc = elem('div', 'stationcard');
+    var card = elem('div', 'stcard');
+    card.appendChild(elem('div', 'nm', d.st.nm));
+    card.appendChild(elem('div', 'rom', d.st.rom));
+    if (d.st.fn) { card.appendChild(elem('div', 'fn', d.st.fn)); }
+    sc.appendChild(card);
+    var mk = elem('div', 'stmark' + (d.mark.dash ? ' dash' : ''));
+    mk.appendChild(elem('span', 't', d.mark.t));
+    mk.appendChild(elem('span', 's', d.mark.s));
+    sc.appendChild(mk);
+    sc.appendChild(elem('div', 'stnote', STNOTE));
+    front.appendChild(sc);
+
+    var lines = elem('div', 'lines');
+    var lnEls = [];
+    d.lines.forEach(function (l) {
+      var e = elem('div', 'ln ' + l.c);
+      if (l.c === 'sys') {
+        e.appendChild(elem('span', 'shard'));
+        e.appendChild(elem('span', null, l.t));
+      } else {
+        e.textContent = l.t;
+      }
+      lines.appendChild(e);
+      lnEls.push(e);
+    });
+
+    var choiceEls = [];
+    var outcome = null;
+    var annoEl = null;
+    if (d.choices) {
+      var grid = elem('div', 'choices');
+      d.opts.forEach(function (o) {
+        var b = elem('button', 'choice');
+        b.type = 'button';
+        b.appendChild(elem('span', 'cl', o.cl));
+        b.appendChild(document.createTextNode(o.t));
+        b.addEventListener('click', function () { pick(o, choiceEls.indexOf(b)); });
+        grid.appendChild(b);
+        choiceEls.push(b);
+      });
+      lines.appendChild(grid);
+
+      outcome = elem('div', 'outcome');
+      outcome.appendChild(elem('div', 'ohd'));
+      outcome.appendChild(elem('div', 'obd'));
+      lines.appendChild(outcome);
+
+      annoEl = elem('div', 'ln anno', d.anno);
+      lines.appendChild(annoEl);
+      /* 設計註記依劇場腳本於選擇後才顯現（pick() 內點亮），不隨台詞逐行浮現 */
+    }
+    front.appendChild(lines);
+
+    /* 背面：頁07 對照 */
+    var back = elem('div', 'face back');
+    var bhd = elem('div', 'bhd');
+    bhd.appendChild(elem('span', 'k', '翻　面'));
+    bhd.appendChild(elem('span', 't', FLIP.title));
+    back.appendChild(bhd);
+
+    var cols = elem('div', 'cols');
+    var cL = elem('div', 'col');
+    cL.appendChild(elem('div', 'ck', FLIP.leftK));
+    cL.appendChild(elem('div', 'cs', FLIP.leftS));
+    cL.appendChild(elem('div', 'cv', d.flipLeft));
+    var cR = elem('div', 'col r');
+    cR.appendChild(elem('div', 'ck', FLIP.rightK));
+    cR.appendChild(elem('div', 'cs', FLIP.rightS));
+    cR.appendChild(elem('div', 'cv', d.flipRight));
+    var pm = elem('div', 'pickmark');
+    pm.hidden = true;
+    cR.appendChild(pm);
+    cols.appendChild(cL);
+    cols.appendChild(cR);
+    back.appendChild(cols);
+
+    var bfoot = elem('div', 'bfoot');
+    bfoot.appendChild(elem('div', 'bnode', '節 點 ' + d.pg));
+    var brl = elem('div', 'redline');
+    brl.appendChild(elem('i'));
+    brl.appendChild(elem('span', null, FLIP.redline));
+    bfoot.appendChild(brl);
+    back.appendChild(bfoot);
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    flip.appendChild(inner);
+    duo.appendChild(flip);
+
+    /* ---- 右：配圖 ---- */
+    var rcol = elem('div', 'rcol');
+    var win = elem('div', 'window');
+    var innerWin = elem('div', 'inner');
+    var img = document.createElement('img');
+    img.src = d.img;
+    img.alt = d.alt;
+    img.setAttribute('decoding', 'async');
+    innerWin.appendChild(img);
+    win.appendChild(innerWin);
+    rcol.appendChild(win);
+    var capt = elem('div', 'capt');
+    capt.appendChild(elem('span', 'l', d.capt));
+    capt.appendChild(elem('span', 'r', '概念示意'));
+    rcol.appendChild(capt);
+    rcol.appendChild(elem('div', 'rnote', FLIP.redline));
+    duo.appendChild(rcol);
+
+    return { root: duo, lines: lnEls, flip: flip, choices: choiceEls, outcome: outcome, pickmark: pm };
+  }
+
+  function buildWrapup(d) {
+    var box = elem('div', 'wrapup');
+    var wh = elem('div', 'wh');
+    wh.appendChild(elem('span', 'k', '全 程 事 件 軸 總 覽'));
+    wh.appendChild(elem('span', 't', FLIP.title));
+    box.appendChild(wh);
+
+    var axis = elem('div', 'axis');
+    d.axis.forEach(function (t, i) {
+      var a = elem('div', 'ax');
+      a.appendChild(elem('div', 'n', String(i + 1)));
+      a.appendChild(elem('div', 't', t));
+      a.appendChild(elem('div', 'v', '—'));
+      axis.appendChild(a);
+    });
+    box.appendChild(axis);
+    box.appendChild(elem('div', 'axnote', d.axnote));
+
+    var ec = elem('div', 'endcard');
+    ec.appendChild(document.createTextNode(d.endcard[0]));
+    var b = elem('b', null, d.endcard[1]);
+    ec.appendChild(b);
+    ec.appendChild(document.createTextNode(d.endcard[2]));
+    box.appendChild(ec);
+
+    return { root: box, lines: [], flip: null };
+  }
+
+  /* ============================================================
+     台詞逐行浮現（§2-1）
+     ============================================================ */
+  function runLines(n) {
+    if (!n.lines.length) { return; }
+    n.allOut = false;
+    if (Site.noMotion()) { fastForward(n); return; }
+    n.lines.forEach(function (e, i) {
+      e.classList.remove('is-done', 'is-run');
+      e.style.animationDelay = (i * 320) + 'ms';
+      void e.offsetWidth;
+      e.classList.add('is-run');
+    });
+    /* 最後一行播完才算全出 */
+    var total = (n.lines.length - 1) * 320 + 400;
+    later(total, function () { n.allOut = true; lightShard(n); });
+  }
+
+  function fastForward(n) {
+    n.lines.forEach(function (e) {
+      e.classList.remove('is-run');
+      e.style.animationDelay = '';
+      e.classList.add('is-done');
+    });
+    n.allOut = true;
+    lightShard(n);
+  }
+
+  /* 03 節：核心碎片亮起動效掛在系統事件行 */
+  function lightShard(n) {
+    var sys = n.root.querySelector('.ln.sys');
+    if (sys) { sys.classList.add('is-lit'); }
+  }
+
+  /* ============================================================
+     02 節：三選擇與後果卡
+     ============================================================ */
+  function pick(o, idx) {
+    var n = nodes[3];
+    picked = o.cl;
+    n.choices.forEach(function (b, i) { b.classList.toggle('is-picked', i === idx); });
+    n.outcome.querySelector('.ohd').textContent = o.hd;
+    n.outcome.querySelector('.obd').textContent = o.bd;
+    n.outcome.classList.add('is-on');
+    var an = n.root.querySelector('.ln.anno');
+    if (an) { an.classList.add('is-done'); }
+    n.pickmark.hidden = false;
+    n.pickmark.textContent = o.cl;
+  }
+
+  /* ============================================================
+     翻面（§3）
+     ============================================================ */
+  function toggleFlip() {
+    var n = nodes[cur];
+    if (!n.flip) { return; }
+    n.flip.classList.toggle('is-flipped');
+    paintFlipBtn();
+  }
+
+  function paintFlipBtn() {
+    var n = nodes[cur];
+    if (!n.flip) { el.flipBtn.hidden = true; return; }
+    el.flipBtn.hidden = false;
+    var on = n.flip.classList.contains('is-flipped');
+    if (Site.noMotion()) {
+      /* 降級：翻面鍵改標示為「同時顯示／只看台詞」 */
+      el.flipBtn.textContent = on ? '只 看 台 詞' : '同 時 顯 示';
+    } else {
+      el.flipBtn.textContent = on ? '翻 回 台 詞' : '翻 面';
+    }
+  }
+
+  /* ============================================================
+     場景切換（§2-2 場景橫移；橫移結束後才起跑台詞）
+     ============================================================ */
+  function show(i, silent) {
+    i = Site.clamp(i, 0, SCENES.length - 1);
+    clearTimers();
+    var prev = cur;
+    cur = i;
+
+    nodes.forEach(function (n, k) {
+      n.root.parentNode.classList.toggle('is-on', k === i);
+      n.root.parentNode.classList.toggle('is-back', k !== i && k < i);
+      if (n.flip && k !== i) { n.flip.classList.remove('is-flipped'); }
+    });
+
+    var d = SCENES[i];
+    el.footPg.innerHTML = d.pg + '<s>／03</s>';
+    el.prevBtn.hidden = (i === 0);
+    el.nextBtn.hidden = (i >= SCENES.length - 1);
+    el.replayBtn.hidden = (i !== SCENES.length - 1);
+    el.homeBtn.hidden = (i !== SCENES.length - 1);
+    paintFlipBtn();
+
+    var n = nodes[i];
+    /* 橫移結束後才起跑該節台詞（§2-2 節奏：兩者不重疊） */
+    if (n.lines.length) {
+      var delay = (prev === i) ? 0 : 420;
+      later(delay, function () { runLines(n); });
+    }
+
+    if (!silent) { Site.replaceArg(d.key === '00op' ? '00' : d.key); }
+  }
+
+  /* → 的兩段語意：台詞未全出＝快進全出；已全出＝進下一節 */
+  function step(dir) {
+    var n = nodes[cur];
+    if (dir > 0 && n.lines.length && !n.allOut) {
+      clearTimers();
+      fastForward(n);
+      return;
+    }
+    show(cur + dir);
+  }
+
+  function replay() {
+    picked = null;
+    var n2 = nodes[3];
+    if (n2 && n2.choices) {
+      n2.choices.forEach(function (b) { b.classList.remove('is-picked'); });
+      n2.outcome.classList.remove('is-on');
+      n2.pickmark.hidden = true;
+    }
+    nodes.forEach(function (n) {
+      if (n.flip) { n.flip.classList.remove('is-flipped'); }
+      var sys = n.root.querySelector('.ln.sys');
+      if (sys) { sys.classList.remove('is-lit'); }
+      n.allOut = false;
+    });
+    show(0);
+  }
+
+  /* ============================================================
+     啟動
+     ============================================================ */
+  SCENES.forEach(function (d) {
+    var holder = elem('div', 'scene');
+    var n = d.kind === 'opening' ? buildOpening(d)
+          : d.kind === 'wrapup'  ? buildWrapup(d)
+          : buildAct(d);
+    holder.appendChild(n.root);
+    el.area.appendChild(holder);
+    nodes.push(n);
+  });
+
+  el.prevBtn.addEventListener('click', function () { show(cur - 1); });
+  el.nextBtn.addEventListener('click', function () { step(1); });
+  el.flipBtn.addEventListener('click', toggleFlip);
+  el.replayBtn.addEventListener('click', replay);
+  el.homeBtn.addEventListener('click', function () { Site.go('entry', ''); });
+
+  /* 畫面任一處點擊＝台詞快進全出（§2-1）；點到控制項與選項不算 */
+  el.area.addEventListener('click', function (ev) {
+    if (ev.target.closest('button')) { return; }
+    var n = nodes[cur];
+    if (n.lines.length && !n.allOut) { clearTimers(); fastForward(n); }
+  });
+
+  /* 跨模式回路 */
+  var back = Site.peekReturn();
+  if (back) {
+    el.backDeck.hidden = false;
+    el.backDeck.addEventListener('click', function () {
+      Site.clearReturn();
+      Site.go('deck', back);
+    });
+  }
+
+  Site.onKey(function (ev) {
+    var k = ev.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'Spacebar') { step(1); return true; }
+    if (k === 'ArrowLeft') { show(cur - 1); return true; }
+    if (k === 'v' || k === 'V') { toggleFlip(); return true; }
+    if (k === 'Escape') {
+      var n = nodes[cur];
+      if (n.flip && n.flip.classList.contains('is-flipped')) { toggleFlip(); return true; }
+      if (back) { Site.clearReturn(); Site.go('deck', back); return true; }
+      return false;   /* 交還全域：回入口 */
+    }
+    return false;
+  });
+
+  Site.mountStage(el.wrap, el.stage);
+
+  var INDEX = { '00': 1, '01': 2, '02': 3, '03': 4, 'end': 5 };
+  Site.init({
+    mode: 'scenario',
+    root: document.body.getAttribute('data-root'),
+    defaultArg: '00',
+    onRoute: function (route) {
+      var arg = route.arg || '00';
+      /* #/scenario/00 進站即為開場聲明卡（流程圖：劇場開場即出此卡） */
+      var i = (arg === '00') ? 0 : (INDEX[arg] !== undefined ? INDEX[arg] : 0);
+      show(i, true);
+    }
+  });
+}());
+</script>
+</body>
+</html>

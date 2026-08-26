@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>M1 路線頁</title>
+<style>
+  /* ===== V3 硬票時刻表 tokens（見 _v3/templates/版式系統_G2.md）===== */
+  :root{
+    --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+    --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+    --blue:#1C4A58; --blue-lt:#2E6B7B;
+    --red:#96402C; --red-lt:#B5644E;
+    --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+    --ticket:#DCC694; --ticket-lt:#F4ECD5;
+    /* App 內 */
+    --app-bg:#F7F2E6; --app-card:#FDFAF2; --app-ink:#1E1A14; --app-ink60:#6A6153;
+    --app-line:#DED3B8;
+    --M:80px; --T:74px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:1920px;height:1080px;overflow:hidden;}
+  body{background:var(--paper);font-family:"PingFang TC","Heiti TC",sans-serif;
+       color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+  .head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+  .head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+  .head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+  .dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+  .ticks{position:relative;z-index:2;height:11px;
+    background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+  /* 固定標示 + 附錄頁腳（全簿頁腳規格：藍色上框線、左 tag 右頁碼） */
+  .foot{position:absolute;left:var(--M);right:var(--M);bottom:52px;z-index:9;
+        display:flex;align-items:flex-end;justify-content:space-between;
+        border-top:1.5px solid var(--blue);padding-top:14px;}
+  .foot .tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;
+             padding:7px 20px 7px 24px;}
+  .foot .fr{display:flex;align-items:center;gap:18px;}
+  .foot .pg{font-family:Futura,"Avenir Next",sans-serif;font-size:32px;line-height:1;
+            color:var(--blue);letter-spacing:.04em;}
+  .foot .pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+  .stampnote{font-size:15px;letter-spacing:.16em;
+             color:var(--red);border:1px solid var(--red);padding:7px 16px;background:var(--paper-lt);}
+
+  /* ===== 左側說明 ===== */
+  .lcol{position:absolute;left:80px;top:186px;width:1006px;z-index:2;}
+  .kicker{display:flex;align-items:baseline;gap:16px;margin-bottom:20px;}
+  .kicker .big{font-family:Futura,"Avenir Next",sans-serif;font-size:22px;letter-spacing:.16em;color:var(--red);}
+  .kicker .lbl{font-size:13px;letter-spacing:.3em;color:var(--ink-60);}
+  h1{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+     font-size:46px;line-height:1.36;letter-spacing:.004em;font-weight:400;color:var(--ink);}
+  h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+  h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:var(--red);opacity:.92;}
+
+  .notes{margin-top:44px;border-top:1.5px solid var(--blue);}
+  .nt{display:grid;grid-template-columns:44px 1fr;column-gap:20px;align-items:start;
+      padding:22px 2px;border-bottom:1px solid var(--rule);}
+  .badge{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);
+         display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+         font-family:Futura,"Avenir Next",sans-serif;font-size:15px;letter-spacing:.02em;margin-top:2px;}
+  .badge.r{border-color:var(--red);color:var(--red);}
+  .nt .t{display:block;font-size:23px;letter-spacing:.02em;color:var(--ink-80);}
+  .nt .t b{font-weight:600;color:var(--blue);}
+  .nt .t b.r{color:var(--red);}
+  .nt .s{display:block;margin-top:9px;font-size:16px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  /* 三種碎片對照（企劃書 4-2） */
+  .frag3{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:26px;}
+  .f3{border-top:2px solid var(--blue);padding-top:12px;}
+  .f3.rd{border-top-color:var(--red);}
+  .f3 .k{font-size:17px;letter-spacing:.04em;color:var(--blue);font-weight:600;}
+  .f3.rd .k{color:var(--red);}
+  .f3 .g{margin-top:5px;font-size:11.5px;letter-spacing:.16em;color:var(--ink-40);}
+  .f3 .s{margin-top:9px;font-size:14.5px;line-height:1.6;letter-spacing:.02em;color:var(--ink-60);}
+
+  .caliber{margin-top:34px;display:flex;align-items:flex-start;gap:16px;
+           border-left:3px solid var(--red);padding:2px 0 2px 16px;}
+  .caliber .k{font-size:12.5px;letter-spacing:.24em;color:var(--red);white-space:nowrap;padding-top:3px;}
+  .caliber .t{font-size:15.5px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  /* ===== 手機框（整組等比縮放，為附錄頁腳讓出底部空間）===== */
+  .rgrp{position:absolute;left:1100px;top:130px;width:560px;height:894px;z-index:2;
+        transform:scale(.925);transform-origin:50% 0;}
+  .phone{position:absolute;left:78px;top:0;width:428px;height:894px;z-index:2;
+         background:#241F18;border-radius:46px;padding:14px;
+         box-shadow:0 8px 26px rgba(50,38,18,.30);}
+  .screen{position:relative;width:400px;height:866px;border-radius:34px;overflow:hidden;
+          background:var(--app-bg);color:var(--app-ink);}
+
+  /* 狀態列（無時間、無日期） */
+  .sbar{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+  .sig{display:flex;align-items:flex-end;gap:2.5px;}
+  .sig i{display:block;width:3px;background:var(--app-ink);opacity:.72;}
+  .sig i:nth-child(1){height:4px;} .sig i:nth-child(2){height:6px;}
+  .sig i:nth-child(3){height:8px;} .sig i:nth-child(4){height:10px;}
+  .bat{width:22px;height:11px;border:1.2px solid var(--app-ink);opacity:.72;position:relative;border-radius:2px;}
+  .bat::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:12px;background:var(--app-ink);}
+  .bat::before{content:"";position:absolute;right:-3.5px;top:3px;bottom:3px;width:2px;background:var(--app-ink);}
+
+  /* App bar */
+  .abar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+        border-bottom:1px solid var(--app-line);}
+  .abar .t{font-size:19px;letter-spacing:.06em;font-weight:600;color:var(--app-ink);}
+  .abar .s{font-size:12px;letter-spacing:.2em;color:var(--app-ink60);}
+
+  /* Hero */
+  .hero{position:relative;height:206px;overflow:hidden;}
+  .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;}
+  .hero .shade{position:absolute;left:0;right:0;bottom:0;height:118px;
+    background:linear-gradient(to top,rgba(20,16,10,.82),rgba(20,16,10,0));}
+  .hero .ov{position:absolute;left:20px;bottom:16px;}
+  .hero .ov .l{font-size:12px;letter-spacing:.24em;color:rgba(247,242,230,.78);}
+  .hero .ov .n{margin-top:6px;font-size:25px;letter-spacing:.05em;color:#F7F2E6;font-weight:600;}
+  /* 14.1px ÷ .925（.rgrp 縮放）＝ 版面實際 13px */
+  .hero .cred{position:absolute;right:0;bottom:0;font-size:14.1px;letter-spacing:.14em;
+              color:rgba(247,242,230,.9);background:rgba(20,16,10,.62);padding:4px 9px;}
+
+  /* 進度 */
+  .sec{padding:20px 20px 0;}
+  .sec .hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+  .sec .hd .k{font-size:12.5px;letter-spacing:.22em;color:var(--app-ink60);}
+  .sec .hd .r{font-size:12px;letter-spacing:.14em;color:var(--red);}
+
+  .pct{display:flex;align-items:baseline;gap:11px;}
+  .pct .v{font-family:Futura,"Avenir Next",sans-serif;font-size:52px;line-height:.92;
+          color:var(--blue);letter-spacing:.01em;}
+  .pct .u{font-size:15px;letter-spacing:.06em;color:var(--app-ink60);}
+  .bar{margin-top:13px;height:15px;display:flex;}
+  .bar .on{width:80%;background:var(--blue);}
+  .bar .off{width:20%;border:2px dashed var(--red);border-left:none;background:rgba(150,64,44,.07);}
+  .barlb{margin-top:8px;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.1em;}
+  .barlb .a{color:var(--blue);} .barlb .b{color:var(--red);}
+
+  .chips{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .chip{border:1px solid var(--app-line);background:var(--app-card);padding:11px 13px;}
+  .chip.rd{border:1.5px dashed var(--red);background:rgba(150,64,44,.05);}
+  .chip .k{font-size:11.5px;letter-spacing:.12em;color:var(--app-ink60);}
+  .chip .v{margin-top:6px;font-family:Futura,"Avenir Next",sans-serif;font-size:21px;color:var(--blue);letter-spacing:.04em;}
+  .chip.rd .v{color:var(--red);}
+  .chip .v em{font-style:normal;font-size:13px;color:var(--app-ink60);}
+
+  /* 出發邀請 */
+  .invite{margin:18px 20px 0;border:1.5px solid var(--blue);background:var(--app-card);}
+  .invite .top{background:var(--blue);color:#F7F2E6;padding:10px 15px;
+               display:flex;align-items:center;justify-content:space-between;}
+  .invite .top .t{font-size:15px;letter-spacing:.08em;}
+  .invite .top .s{font-size:11px;letter-spacing:.16em;opacity:.8;}
+  .invite .bd{padding:15px;}
+  .invite .bd .q{font-size:18px;line-height:1.5;letter-spacing:.02em;color:var(--app-ink);}
+  .invite .bd .q b{color:var(--red);font-weight:600;}
+  .invite .peak{margin-top:12px;border-top:1px dashed var(--app-line);padding-top:11px;
+                display:flex;align-items:flex-start;gap:9px;}
+  .invite .peak i{font-style:normal;width:5px;height:5px;background:var(--red);display:block;margin-top:6px;flex:none;}
+  .invite .peak span{font-size:12.5px;line-height:1.58;letter-spacing:.02em;color:var(--red);}
+  .btn{margin:13px 15px 15px;height:46px;background:var(--blue);color:#F7F2E6;
+       display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.14em;}
+
+  /* tab bar（文字，不使用 icon 字型） */
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--app-card);
+        border-top:1px solid var(--app-line);display:grid;grid-template-columns:repeat(4,1fr);}
+  .tab{position:relative;display:flex;align-items:center;justify-content:center;
+       font-size:13px;letter-spacing:.1em;color:var(--app-ink60);}
+  .tab.on{color:var(--blue);font-weight:600;}
+  .tab.on::before{content:"";position:absolute;left:26px;right:26px;top:0;height:2px;background:var(--blue);}
+
+  /* 對應編號圓標（貼在手機外緣） */
+  .pin{position:absolute;z-index:4;width:34px;height:34px;border-radius:50%;
+       display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+       font-family:Futura,"Avenir Next",sans-serif;font-size:15px;
+       border:1.5px solid var(--blue);color:var(--blue);}
+  .pin.r{border-color:var(--red);color:var(--red);}
+  .pin::after{content:"";position:absolute;left:100%;top:50%;width:22px;height:1px;background:currentColor;opacity:.55;}
+  .p1{left:22px;top:332px;} .p2{left:22px;top:394px;} .p3{left:22px;top:632px;}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選簡報　附錄</div>
+    <div class="num">一 道 閘 門 ・ 玩 家 端</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="lcol">
+    <div class="kicker">
+      <span class="big">MOCKUP 01</span>
+      <span class="lbl">遊 戲 任 務 介 面 ・ 路 線 頁</span>
+    </div>
+
+    <h1>日常最多拼到八成，<span class="hl">缺口本身就是邀請</span>。</h1>
+
+    <div class="notes">
+      <div class="nt">
+        <span class="badge">01</span>
+        <span>
+          <span class="t"><b>核心記憶進度：藍色實心八成</b></span>
+          <span class="s">日常碎片由遛狗 GPS 里程、通勤打卡與簽到累積；刻意易得，不設稀有度賭局。介面沿用全簿語意：藍＝日常已完成。</span>
+        </span>
+      </div>
+      <div class="nt">
+        <span class="badge r">02</span>
+        <span>
+          <span class="t"><b class="r">核心記憶缺口：紅色虛線兩成</b></span>
+          <span class="s">核心碎片只在指定車站與列車任務取得，稀有度來自地理位置而非掉落率。虛線代表「不會掉落、只能親自抵達」。</span>
+        </span>
+      </div>
+      <div class="nt">
+        <span class="badge">03</span>
+        <span>
+          <span class="t"><b>出發邀請：時間窗與離峰引導寫進 UI</b></span>
+          <span class="s">中內容提供平日離峰版行程；任務時間窗內縮於末班車前安全裕度，並於遊戲內硬性提示——導流的目標是重新分配，不是製造新尖峰。</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="caliber">
+      <span class="k">口 徑 說 明</span>
+      <span class="t">介面為設計示意，非開發完成品。線名採世界觀名稱「記憶線」，站名採「島犬站」；真實路線與站名於選線定案後替換。畫面中所有進度為機制示意（80/20 為待驗證參數），不代表任何實測數據。島犬為遊戲內虛擬夥伴，非實體攜犬搭乘。</span>
+    </div>
+
+    <div class="frag3">
+      <div class="f3">
+        <div class="k">日常碎片</div>
+        <div class="g">普 通 ・ 刻 意 易 得</div>
+        <div class="s">遛狗 GPS 里程、通勤打卡、簽到餵食、家庭與小隊共享。可合成升級，防止數值通膨。</div>
+      </div>
+      <div class="f3 rd">
+        <div class="k">核心碎片</div>
+        <div class="g">稀 有 ・ 只 在 現 場</div>
+        <div class="s">只在指定車站與列車任務取得；稀有度由地理位置決定，不由掉落率決定。不可合成、不可轉讓。</div>
+      </div>
+      <div class="f3">
+        <div class="k">氣味碎片</div>
+        <div class="g">站 外 ・ 跟 隨 開 啟</div>
+        <div class="s">核心記憶完成後，島犬在站外聞到氣味殘影，帶玩家走進市場、老街與商圈。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 手機 ＋ 對應編號（整組） ===== -->
+  <div class="rgrp">
+  <div class="pin p1">01</div>
+  <div class="pin r p2">02</div>
+  <div class="pin p3">03</div>
+
+  <div class="phone">
+    <div class="screen">
+
+      <div class="sbar">
+        <span class="sig"><i></i><i></i><i></i><i></i></span>
+        <span class="bat"></span>
+      </div>
+
+      <div class="abar">
+        <span class="t">記憶線</span>
+        <span class="s">路 線 層</span>
+      </div>
+
+      <div class="hero">
+        <img src="../../assets/ghibli-platform-wait.jpg" alt="月台等車">
+        <div class="shade"></div>
+        <div class="ov">
+          <div class="l">主 題 模 組 ・ 遷 徙</div>
+          <div class="n">記憶線</div>
+        </div>
+        <div class="cred">概念示意</div>
+      </div>
+
+      <div class="sec">
+        <div class="hd">
+          <span class="k">核 心 記 憶 進 度</span>
+          <span class="r">缺口 20%</span>
+        </div>
+        <div class="pct">
+          <span class="v">80%</span>
+          <span class="u">日常已拼到</span>
+        </div>
+        <div class="bar"><span class="on"></span><span class="off"></span></div>
+        <div class="barlb">
+          <span class="a">日常養成・在家</span>
+          <span class="b">核心記憶・現場</span>
+        </div>
+
+        <div class="chips">
+          <div class="chip">
+            <div class="k">日常碎片</div>
+            <div class="v">8 <em>/ 10</em></div>
+          </div>
+          <div class="chip rd">
+            <div class="k">核心碎片</div>
+            <div class="v">0 <em>/ 2</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="invite">
+        <div class="top">
+          <span class="t">出發邀請</span>
+          <span class="s">一 道 閘 門</span>
+        </div>
+        <div class="bd">
+          <div class="q">最後兩成，<b>只能在真實鐵道完成</b>。</div>
+          <div class="peak">
+            <i></i>
+            <span>建議平日離峰前往；任務時間窗內縮於末班車前安全裕度，逾時關閉。</span>
+          </div>
+        </div>
+        <div class="btn">查看路線與時間窗</div>
+      </div>
+
+      <div class="tabs">
+        <span class="tab on">記憶線</span>
+        <span class="tab">圖鑑</span>
+        <span class="tab">島犬</span>
+        <span class="tab">我的</span>
+      </div>
+
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">附　錄</div>
+    <div class="fr">
+      <span class="stampnote">設 計 示 意 ・ 非 實 績</span>
+      <span class="pg">A1<s>／A5</s></span>
+    </div>
+  </div>
+  <div class="grain"></div>
+</div>
+</body>
+</html>

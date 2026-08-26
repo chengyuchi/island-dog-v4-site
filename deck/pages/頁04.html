@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>島犬神隊友 決選版 V3｜第 4 頁</title>
+<style>
+:root{
+  --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+  --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+  --blue:#1C4A58; --blue-lt:#2E6B7B; --blue-pale:#9DB4BC;
+  --red:#96402C; --red-lt:#B5644E;
+  --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+  --ticket:#DCC694; --ticket-lt:#F4ECD5;
+  --M:80px; --T:74px; --B:52px; --G:54px; --W:1760px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1920px;height:1080px;overflow:hidden;}
+body{background:var(--paper);font-family:"PingFang TC","Heiti TC",sans-serif;
+     color:var(--ink);-webkit-font-smoothing:antialiased;}
+.slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+
+.grain{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+.head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+.head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+.head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+.dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+.ticks{position:relative;z-index:2;height:11px;
+  background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+.foot{position:absolute;left:var(--M);right:var(--M);bottom:var(--B);z-index:2;
+      display:flex;align-items:flex-end;justify-content:space-between;
+      border-top:1.5px solid var(--blue);padding-top:14px;}
+.tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;padding:7px 20px 7px 24px;}
+.pg{font-family:Futura,"Avenir Next",sans-serif;font-size:32px;color:var(--blue);letter-spacing:.04em;}
+.pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+
+/* ---- 主張句 ---- */
+h1{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+   font-size:74px;line-height:1.34;letter-spacing:.004em;font-weight:400;color:var(--ink);}
+h1.d1{font-size:80px;}
+h1.d3{font-size:48px;line-height:1.40;}
+h1.d18{font-size:66px;}
+h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;background:var(--red);opacity:.92;}
+h1.d3 .hl::after{bottom:-3px;height:4px;}
+h1 .rail{color:var(--blue);position:relative;white-space:nowrap;}
+h1 .rail::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;
+  background:repeating-linear-gradient(to right,var(--blue-lt) 0 9px,transparent 9px 15px);}
+h1.d3 .rail::after{bottom:-3px;height:5px;background:repeating-linear-gradient(to right,var(--blue-lt) 0 8px,transparent 8px 14px);}
+
+.kicker{display:flex;align-items:baseline;gap:18px;margin-bottom:24px;}
+.kicker .big{font-family:Futura,"Avenir Next",sans-serif;font-size:22px;letter-spacing:.16em;color:var(--red);white-space:nowrap;}
+.kicker .lbl{font-size:13.5px;letter-spacing:.30em;color:var(--ink-60);}
+
+.sub{margin-top:18px;font-size:19px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+.sub b{color:var(--blue);font-weight:600;}
+
+/* ---- 整行主張條 ---- */
+.claim{border-top:1.5px solid var(--blue);padding:15px 2px 0;}
+.claim .k{display:block;font-size:12.5px;letter-spacing:.30em;color:var(--blue);margin-bottom:10px;}
+.claim .t{display:block;font-size:27px;line-height:1.45;letter-spacing:.02em;color:var(--ink-80);}
+.claim .t b{color:var(--blue);font-weight:600;}
+.claim .t em{font-style:normal;color:var(--red);}
+
+/* ---- 註記／聲明 ---- */
+.note{font-size:15.5px;line-height:1.60;letter-spacing:.03em;color:var(--ink-60);}
+.redline{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--red);padding:6px 16px;}
+.redline i{font-style:normal;width:5px;height:5px;background:var(--red);display:block;flex:none;}
+.redline span{font-size:13.5px;letter-spacing:.12em;color:var(--red);}
+.disclaim{display:flex;align-items:flex-start;gap:16px;border-left:3px solid var(--red);padding:2px 0 2px 16px;}
+.disclaim .k{font-size:13px;letter-spacing:.24em;color:var(--red);white-space:nowrap;padding-top:4px;}
+.disclaim .t{font-size:17px;line-height:1.62;letter-spacing:.03em;color:var(--ink);}
+
+/* ---- 開窗圖 ---- */
+.window{position:relative;border:1px solid var(--rule);padding:9px;background:var(--ticket-lt);
+        box-shadow:0 1px 0 rgba(60,45,20,.10);}
+.window .inner{position:relative;width:100%;height:100%;overflow:hidden;border:1px solid rgba(28,74,88,.28);}
+.window img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;}
+.capt{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;gap:20px;}
+.capt .l{font-size:15.5px;line-height:1.5;letter-spacing:.06em;color:var(--blue);}
+.capt .r{font-size:11px;letter-spacing:.18em;color:var(--ink-60);white-space:nowrap;}
+
+/* ---- 事件軸原語 ---- */
+.steps{display:grid;position:relative;}
+.step{position:relative;border-top:2px solid var(--blue);padding-top:11px;}
+.step .n{font-family:Futura,"Avenir Next",sans-serif;font-size:15px;color:var(--red);letter-spacing:.08em;}
+.step .t{margin-top:6px;font-size:17px;line-height:1.45;letter-spacing:.03em;color:var(--ink-80);}
+.step .s{margin-top:5px;font-size:12.5px;line-height:1.5;letter-spacing:.04em;color:var(--ink-60);}
+.met{border:1px solid var(--rule-d);padding:4px 11px;display:inline-flex;align-items:baseline;gap:9px;
+     background:var(--paper-lt);}
+.met .k{font-size:12px;letter-spacing:.12em;color:var(--ink-60);}
+.met .v{font-family:Futura,"Avenir Next",sans-serif;font-size:14px;color:var(--red);letter-spacing:.06em;}
+
+/* ---- 時刻表列 ---- */
+.tt{position:relative;z-index:1;border-top:1.5px solid var(--blue);}
+.tt .hd{display:grid;grid-template-columns:82px 1fr auto;align-items:baseline;padding:11px 0 13px 2px;
+        border-bottom:1px solid var(--rule);}
+.tt .hd span{font-size:12.5px;letter-spacing:.32em;color:var(--ink-60);}
+.tt .hd .no{letter-spacing:.2em;}
+.tt .hd .rt{justify-self:end;opacity:.72;}
+.tt .row{display:grid;grid-template-columns:82px 1fr;align-items:center;
+         border-bottom:1px solid var(--rule);padding:25px 0 25px 2px;}
+.tt .ix{font-family:Futura,"Avenir Next",sans-serif;font-size:20px;color:var(--red);letter-spacing:.06em;}
+.tt .tx{font-size:27px;line-height:1.45;letter-spacing:.02em;color:var(--ink-80);}
+.tt .tx b{font-weight:600;color:var(--blue);}
+.tt .tx s{text-decoration:none;display:block;margin-top:6px;font-size:17px;color:var(--ink-60);letter-spacing:.04em;}
+
+/* ---- 硬票 ---- */
+.ticket{position:relative;width:660px;height:236px;background:var(--ticket);clip-path:polygon(0px 28px, 28px 0px, 40px 0px, 51.1px 14px, 62.2px 0px, 73.3px 14px, 84.4px 0px, 95.5px 14px, 106.5px 0px, 117.6px 14px, 128.7px 0px, 139.8px 14px, 150.9px 0px, 162.0px 14px, 173.1px 0px, 184.2px 14px, 195.3px 0px, 206.4px 14px, 217.5px 0px, 228.5px 14px, 239.6px 0px, 250.7px 14px, 261.8px 0px, 272.9px 14px, 284.0px 0px, 295.1px 14px, 306.2px 0px, 317.3px 14px, 328.4px 0px, 339.5px 14px, 350.5px 0px, 361.6px 14px, 372.7px 0px, 383.8px 14px, 394.9px 0px, 406.0px 14px, 417.1px 0px, 428.2px 14px, 439.3px 0px, 450.4px 14px, 461.5px 0px, 472.5px 14px, 483.6px 0px, 494.7px 14px, 505.8px 0px, 516.9px 14px, 528.0px 0px, 660px 0px, 660px 236px, 0px 236px);}
+.ticket .zone20{position:absolute;top:0;right:0;width:132px;height:100%;background:var(--ticket-lt);}
+.ticket .perf{position:absolute;top:0;right:132px;width:0;height:100%;border-left:2px dashed var(--red);opacity:.85;}
+.ticket .fibre{position:absolute;inset:0;opacity:.34;
+  background-image:repeating-linear-gradient(92deg,rgba(120,92,42,.32) 0 1px,transparent 1px 5px);}
+.tk-in{position:absolute;inset:0;padding:44px 0 22px 32px;width:528px;}
+.tk-line{display:flex;align-items:baseline;gap:14px;}
+.tk-line .from{font-family:"Apple LiGothic","Heiti TC",sans-serif;font-size:40px;letter-spacing:.05em;color:#231F17;}
+.tk-line .arrow{font-family:Futura,sans-serif;font-size:26px;color:var(--red);}
+.tk-meta{margin-top:18px;display:flex;gap:22px;align-items:center;}
+.tk-chip{border:1px solid rgba(90,66,30,.6);padding:4px 11px;font-size:13.5px;letter-spacing:.14em;color:#4B3A1E;}
+.tk-fic{font-size:12px;letter-spacing:.14em;color:#7A6540;}
+.tk-foot{position:absolute;left:30px;bottom:20px;display:flex;align-items:baseline;gap:12px;}
+.tk-foot .pct{font-family:Futura,sans-serif;font-size:34px;color:var(--red);letter-spacing:.04em;}
+.tk-foot .st{font-size:15px;letter-spacing:.16em;color:#4B3A1E;}
+.zone20-in{position:absolute;top:0;right:0;width:132px;height:100%;padding:44px 11px 22px;
+           display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;}
+.zone20-in .vt{writing-mode:vertical-rl;font-size:18px;letter-spacing:.24em;color:var(--blue);line-height:1;}
+.zone20-in .pct{font-family:Futura,sans-serif;font-size:36px;color:var(--blue);letter-spacing:.04em;}
+.zone20-in .st{font-size:13px;letter-spacing:.16em;color:var(--red);border:1px solid rgba(150,64,44,.55);padding:3px 9px;}
+.cut-note{position:absolute;left:40px;top:-26px;font-size:12px;letter-spacing:.2em;color:var(--red);}
+.cut-note::after{content:"";position:absolute;left:-16px;top:3px;width:1px;height:22px;background:var(--red);opacity:.8;}
+
+
+.body{position:relative;z-index:2;padding-top:52px;}
+.split{margin-top:44px;display:grid;grid-template-columns:1046px 660px;column-gap:var(--G);}
+.lines{border-top:1.5px solid var(--blue);}
+.lines .ln{display:grid;grid-template-columns:82px 1fr;align-items:center;
+           border-bottom:1px solid var(--rule);padding:34px 0 34px 2px;}
+.lines .ix{font-family:Futura,"Avenir Next",sans-serif;font-size:20px;color:var(--red);letter-spacing:.06em;}
+.lines .tx{font-size:27px;line-height:1.45;letter-spacing:.02em;color:var(--ink-80);}
+.lines .tx b{color:var(--blue);font-weight:600;}
+.mixwin{width:660px;height:452px;}
+.mixwin img{object-position:50% 42%;}
+.tail{margin-top:52px;}
+
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="head">
+    <div class="mark">島犬神隊友　決選簡報</div>
+    <div class="num">故 事 ・ 創 作 根 源</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="body">
+    <div class="kicker"><span class="big">04 / 18</span><span class="lbl">故事｜一個隱喻</span></div>
+    <h1>玩家願意為最後 20% 出門，<br>因為他在乎的是<span class="hl">一隻真實存在的狗</span>。</h1>
+
+    <div class="split">
+      <div class="lcol">
+        <div class="lines">
+          <div class="ln"><div class="ix">01</div><div class="tx">我家的米克斯，沒有血統證明，查不出混了幾種血。</div></div>
+          <div class="ln"><div class="ix">02</div><div class="tx">卻是我<b>每天走出門的理由</b>。</div></div>
+          <div class="ln"><div class="ix">03</div><div class="tx">這個提案，從一段再平常不過的遛狗開始。</div></div>
+        </div>
+        <div class="tail">
+          <div class="claim"><span class="k">定　位</span>
+            <span class="t">米克斯不是裝飾；牠讓「回到現場找回記憶」成為玩家<b>真正在乎的事</b>。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rcol">
+        <div class="window mixwin">
+          <div class="inner"><img src="../../assets/mikusi-photo.jpg" alt="米克斯本人實拍"></div>
+        </div>
+        <div class="capt"><span class="l">參賽者自家米克斯・本人實拍。</span><span class="r">全 簿 唯 一 實 拍</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">故　事</div>
+    <div class="pg">4<s>／18</s></div>
+  </div>
+  <div class="grain"></div>
+</div>
+</body>
+</html>

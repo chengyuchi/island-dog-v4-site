@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>島犬神隊友 決選版 V3｜第 1 頁</title>
+<style>
+:root{
+  --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+  --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+  --blue:#1C4A58; --blue-lt:#2E6B7B; --blue-pale:#9DB4BC;
+  --red:#96402C; --red-lt:#B5644E;
+  --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+  --ticket:#DCC694; --ticket-lt:#F4ECD5;
+  --M:80px; --T:74px; --B:52px; --G:54px; --W:1760px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1920px;height:1080px;overflow:hidden;}
+body{background:var(--paper);font-family:"PingFang TC","Heiti TC",sans-serif;
+     color:var(--ink);-webkit-font-smoothing:antialiased;}
+.slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+
+.grain{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+.head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+.head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+.head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+.dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+.ticks{position:relative;z-index:2;height:11px;
+  background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+.foot{position:absolute;left:var(--M);right:var(--M);bottom:var(--B);z-index:2;
+      display:flex;align-items:flex-end;justify-content:space-between;
+      border-top:1.5px solid var(--blue);padding-top:14px;}
+.tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;padding:7px 20px 7px 24px;}
+.pg{font-family:Futura,"Avenir Next",sans-serif;font-size:32px;color:var(--blue);letter-spacing:.04em;}
+.pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+
+/* ---- 主張句 ---- */
+h1{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+   font-size:74px;line-height:1.34;letter-spacing:.004em;font-weight:400;color:var(--ink);}
+h1.d1{font-size:80px;}
+h1.d3{font-size:48px;line-height:1.40;}
+h1.d18{font-size:66px;}
+h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;background:var(--red);opacity:.92;}
+h1.d3 .hl::after{bottom:-3px;height:4px;}
+h1 .rail{color:var(--blue);position:relative;white-space:nowrap;}
+h1 .rail::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;
+  background:repeating-linear-gradient(to right,var(--blue-lt) 0 9px,transparent 9px 15px);}
+h1.d3 .rail::after{bottom:-3px;height:5px;background:repeating-linear-gradient(to right,var(--blue-lt) 0 8px,transparent 8px 14px);}
+
+.kicker{display:flex;align-items:baseline;gap:18px;margin-bottom:24px;}
+.kicker .big{font-family:Futura,"Avenir Next",sans-serif;font-size:22px;letter-spacing:.16em;color:var(--red);white-space:nowrap;}
+.kicker .lbl{font-size:13.5px;letter-spacing:.30em;color:var(--ink-60);}
+
+.sub{margin-top:18px;font-size:19px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+.sub b{color:var(--blue);font-weight:600;}
+
+/* ---- 整行主張條 ---- */
+.claim{border-top:1.5px solid var(--blue);padding:15px 2px 0;}
+.claim .k{display:block;font-size:12.5px;letter-spacing:.30em;color:var(--blue);margin-bottom:10px;}
+.claim .t{display:block;font-size:27px;line-height:1.45;letter-spacing:.02em;color:var(--ink-80);}
+.claim .t b{color:var(--blue);font-weight:600;}
+.claim .t em{font-style:normal;color:var(--red);}
+
+/* ---- 註記／聲明 ---- */
+.note{font-size:15.5px;line-height:1.60;letter-spacing:.03em;color:var(--ink-60);}
+.redline{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--red);padding:6px 16px;}
+.redline i{font-style:normal;width:5px;height:5px;background:var(--red);display:block;flex:none;}
+.redline span{font-size:13.5px;letter-spacing:.12em;color:var(--red);}
+.disclaim{display:flex;align-items:flex-start;gap:16px;border-left:3px solid var(--red);padding:2px 0 2px 16px;}
+.disclaim .k{font-size:13px;letter-spacing:.24em;color:var(--red);white-space:nowrap;padding-top:4px;}
+.disclaim .t{font-size:17px;line-height:1.62;letter-spacing:.03em;color:var(--ink);}
+
+/* ---- 開窗圖 ---- */
+.window{position:relative;border:1px solid var(--rule);padding:9px;background:var(--ticket-lt);
+        box-shadow:0 1px 0 rgba(60,45,20,.10);}
+.window .inner{position:relative;width:100%;height:100%;overflow:hidden;border:1px solid rgba(28,74,88,.28);}
+.window img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;}
+.capt{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;gap:20px;}
+.capt .l{font-size:15.5px;line-height:1.5;letter-spacing:.06em;color:var(--blue);}
+.capt .r{font-size:11px;letter-spacing:.18em;color:var(--ink-60);white-space:nowrap;}
+
+/* ---- 事件軸原語 ---- */
+.steps{display:grid;position:relative;}
+.step{position:relative;border-top:2px solid var(--blue);padding-top:11px;}
+.step .n{font-family:Futura,"Avenir Next",sans-serif;font-size:15px;color:var(--red);letter-spacing:.08em;}
+.step .t{margin-top:6px;font-size:17px;line-height:1.45;letter-spacing:.03em;color:var(--ink-80);}
+.step .s{margin-top:5px;font-size:12.5px;line-height:1.5;letter-spacing:.04em;color:var(--ink-60);}
+.met{border:1px solid var(--rule-d);padding:4px 11px;display:inline-flex;align-items:baseline;gap:9px;
+     background:var(--paper-lt);}
+.met .k{font-size:12px;letter-spacing:.12em;color:var(--ink-60);}
+.met .v{font-family:Futura,"Avenir Next",sans-serif;font-size:14px;color:var(--red);letter-spacing:.06em;}
+
+/* ---- 時刻表列 ---- */
+.tt{position:relative;z-index:1;border-top:1.5px solid var(--blue);}
+.tt .hd{display:grid;grid-template-columns:82px 1fr auto;align-items:baseline;padding:11px 0 13px 2px;
+        border-bottom:1px solid var(--rule);}
+.tt .hd span{font-size:12.5px;letter-spacing:.32em;color:var(--ink-60);}
+.tt .hd .no{letter-spacing:.2em;}
+.tt .hd .rt{justify-self:end;opacity:.72;}
+.tt .row{display:grid;grid-template-columns:82px 1fr;align-items:center;
+         border-bottom:1px solid var(--rule);padding:25px 0 25px 2px;}
+.tt .ix{font-family:Futura,"Avenir Next",sans-serif;font-size:20px;color:var(--red);letter-spacing:.06em;}
+.tt .tx{font-size:27px;line-height:1.45;letter-spacing:.02em;color:var(--ink-80);}
+.tt .tx b{font-weight:600;color:var(--blue);}
+.tt .tx s{text-decoration:none;display:block;margin-top:6px;font-size:17px;color:var(--ink-60);letter-spacing:.04em;}
+
+/* ---- 硬票 ---- */
+.ticket{position:relative;width:660px;height:236px;background:var(--ticket);clip-path:polygon(0px 28px, 28px 0px, 40px 0px, 51.1px 14px, 62.2px 0px, 73.3px 14px, 84.4px 0px, 95.5px 14px, 106.5px 0px, 117.6px 14px, 128.7px 0px, 139.8px 14px, 150.9px 0px, 162.0px 14px, 173.1px 0px, 184.2px 14px, 195.3px 0px, 206.4px 14px, 217.5px 0px, 228.5px 14px, 239.6px 0px, 250.7px 14px, 261.8px 0px, 272.9px 14px, 284.0px 0px, 295.1px 14px, 306.2px 0px, 317.3px 14px, 328.4px 0px, 339.5px 14px, 350.5px 0px, 361.6px 14px, 372.7px 0px, 383.8px 14px, 394.9px 0px, 406.0px 14px, 417.1px 0px, 428.2px 14px, 439.3px 0px, 450.4px 14px, 461.5px 0px, 472.5px 14px, 483.6px 0px, 494.7px 14px, 505.8px 0px, 516.9px 14px, 528.0px 0px, 660px 0px, 660px 236px, 0px 236px);}
+.ticket .zone20{position:absolute;top:0;right:0;width:132px;height:100%;background:var(--ticket-lt);}
+.ticket .perf{position:absolute;top:0;right:132px;width:0;height:100%;border-left:2px dashed var(--red);opacity:.85;}
+.ticket .fibre{position:absolute;inset:0;opacity:.34;
+  background-image:repeating-linear-gradient(92deg,rgba(120,92,42,.32) 0 1px,transparent 1px 5px);}
+.tk-in{position:absolute;inset:0;padding:44px 0 22px 32px;width:528px;}
+.tk-line{display:flex;align-items:baseline;gap:14px;}
+.tk-line .from{font-family:"Apple LiGothic","Heiti TC",sans-serif;font-size:40px;letter-spacing:.05em;color:#231F17;}
+.tk-line .arrow{font-family:Futura,sans-serif;font-size:26px;color:var(--red);}
+.tk-meta{margin-top:18px;display:flex;gap:22px;align-items:center;}
+.tk-chip{border:1px solid rgba(90,66,30,.6);padding:4px 11px;font-size:13.5px;letter-spacing:.14em;color:#4B3A1E;}
+.tk-fic{font-size:12px;letter-spacing:.14em;color:#7A6540;}
+.tk-foot{position:absolute;left:30px;bottom:20px;display:flex;align-items:baseline;gap:12px;}
+.tk-foot .pct{font-family:Futura,sans-serif;font-size:34px;color:var(--red);letter-spacing:.04em;}
+.tk-foot .st{font-size:15px;letter-spacing:.16em;color:#4B3A1E;}
+.zone20-in{position:absolute;top:0;right:0;width:132px;height:100%;padding:44px 11px 22px;
+           display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;}
+.zone20-in .vt{writing-mode:vertical-rl;font-size:18px;letter-spacing:.24em;color:var(--blue);line-height:1;}
+.zone20-in .pct{font-family:Futura,sans-serif;font-size:36px;color:var(--blue);letter-spacing:.04em;}
+.zone20-in .st{font-size:13px;letter-spacing:.16em;color:var(--red);border:1px solid rgba(150,64,44,.55);padding:3px 9px;}
+.cut-note{position:absolute;left:40px;top:-26px;font-size:12px;letter-spacing:.2em;color:var(--red);}
+.cut-note::after{content:"";position:absolute;left:-16px;top:3px;width:1px;height:22px;background:var(--red);opacity:.8;}
+
+
+.body{position:relative;z-index:2;display:grid;grid-template-columns:1046px 660px;
+      column-gap:var(--G);padding-top:96px;}
+.cover-win{width:660px;height:486px;}
+.cover-win img{object-position:50% 40%;}
+.rcol .capt .l{font-size:16px;}
+.slogan{margin-top:46px;padding-left:22px;border-left:3px solid var(--blue);
+        font-size:25px;line-height:1.55;letter-spacing:.05em;color:var(--ink-80);}
+.slogan .sub2{display:block;margin-top:14px;font-size:19px;letter-spacing:.10em;color:var(--ink-60);}
+.band{position:absolute;left:var(--M);right:var(--M);top:772px;z-index:2;height:178px;
+      background:var(--ticket);filter:drop-shadow(0 2px 0 rgba(70,52,22,.16));}
+.band .fibre{position:absolute;inset:0;opacity:.30;
+  background-image:repeating-linear-gradient(92deg,rgba(120,92,42,.32) 0 1px,transparent 1px 5px);}
+.band .stub{position:absolute;left:0;top:0;width:260px;height:100%;background:var(--ticket-lt);
+            display:flex;align-items:center;justify-content:center;gap:26px;padding:0 20px;}
+.band .stub .vt{writing-mode:vertical-rl;font-size:17px;letter-spacing:.34em;color:var(--blue);}
+.band .stub .no{font-family:Futura,"Avenir Next",sans-serif;font-size:56px;color:var(--blue);letter-spacing:.02em;}
+.band .perf{position:absolute;left:260px;top:0;width:0;height:100%;border-left:2px dashed rgba(90,66,30,.62);}
+.band .cols{position:absolute;left:260px;right:196px;top:0;height:100%;
+            display:grid;grid-template-columns:1fr 1fr 2.05fr 0.65fr;align-items:center;}
+.band .c{padding:0 36px;position:relative;}
+.band .c + .c::before{content:"";position:absolute;left:0;top:30px;bottom:30px;width:1px;
+                      background:rgba(90,66,30,.34);}
+.band .c .k{font-size:12.5px;letter-spacing:.3em;color:#7A6540;display:block;margin-bottom:14px;}
+.band .c .v{font-size:27px;letter-spacing:.04em;color:#231F17;}
+.band .tri{display:flex;align-items:center;}
+.band .tri em{font-style:normal;font-size:19px;letter-spacing:.04em;color:#231F17;padding:0 18px;
+              border-left:1px solid rgba(90,66,30,.5);white-space:nowrap;}
+.band .tri em:first-child{padding-left:0;border-left:none;}
+.band .punch{position:absolute;right:0;top:0;width:196px;height:100%;background:var(--ticket-lt);
+             border-left:2px dashed rgba(90,66,30,.62);
+             display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.band .punch .lbl{font-size:14px;letter-spacing:.24em;color:var(--blue);}
+.band .punch .box{border:1px solid rgba(46,107,123,.5);padding:5px 14px;font-size:13px;
+                  letter-spacing:.18em;color:var(--blue-lt);}
+/* ---- 封面狗掌到站戳章（§4.5 樣式；每頁至多一枚，不壓字不壓圖說）---- */
+.pawstamp{position:absolute;right:300px;top:788px;z-index:4;width:150px;height:150px;border-radius:50%;
+          border:3px solid var(--red);background:var(--paper-lt);transform:rotate(-9deg);
+          display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.pawstamp::after{content:"";position:absolute;inset:8px;border:1px solid var(--red);border-radius:50%;opacity:.78;}
+.paw{position:relative;width:52px;height:42px;}
+.paw i{position:absolute;display:block;background:var(--red);border-radius:50%;}
+.paw .pad{left:11px;top:17px;width:30px;height:25px;border-radius:50% 50% 46% 46%;}
+.paw .t1{left:1px;top:9px;width:10px;height:13px;transform:rotate(-18deg);}
+.paw .t2{left:14px;top:1px;width:10px;height:14px;transform:rotate(-6deg);}
+.paw .t3{left:28px;top:1px;width:10px;height:14px;transform:rotate(6deg);}
+.paw .t4{left:41px;top:9px;width:10px;height:13px;transform:rotate(18deg);}
+.pawstamp .t2c{font-family:"Libian TC","Baoli TC","Kaiti TC",serif;font-size:24px;letter-spacing:.14em;
+               color:var(--red);line-height:1.1;margin-top:9px;}
+.pawstamp .rl{width:62px;height:1px;background:var(--red);opacity:.72;margin:7px 0 6px;}
+.pawstamp .t3c{font-size:10.5px;letter-spacing:.2em;color:var(--red);}
+
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="head">
+    <div class="mark">島犬神隊友　決選簡報</div>
+    <div class="num">決 選 提 案 ・ 卡 拉 雞 腿 堡</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="body">
+    <div class="lcol">
+      <div class="kicker">
+        <span class="big">01 / 18</span>
+        <span class="lbl">台灣鐵道觀光手遊劇本設計大賽・決選提案</span>
+      </div>
+      <h1 class="d1">我們不是把鐵道放進遊戲，<br>是把玩家<span class="hl">送進鐵道</span>。</h1>
+      <div class="slogan">《島犬神隊友》——把手遊玩家送進鐵道的 O2O 導流引擎
+        <span class="sub2">最平凡的狗，帶玩家走進最不平凡的島。</span>
+      </div>
+    </div>
+    <div class="rcol">
+      <div class="window cover-win">
+        <div class="inner"><img src="../../assets/ghibli-cover.jpg" alt="封面主視覺"></div>
+      </div>
+      <div class="capt"><span class="l">封面主視覺・概念示意（AI 輔助插畫，非實拍）</span><span class="r">概念示意</span></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="fibre"></div>
+    <div class="stub"><span class="vt">決 選 簡 報</span><span class="no">01</span></div>
+    <div class="perf"></div>
+    <div class="cols">
+      <div class="c"><span class="k">隊　名</span><span class="v">卡拉雞腿堡</span></div>
+      <div class="c"><span class="k">組　別</span><span class="v">學生組</span></div>
+      <div class="c"><span class="k">三　聯　句</span>
+        <span class="tri"><em>故事製造動機</em><em>任務完成轉換</em><em>數據留下證據</em></span>
+      </div>
+    </div>
+    <div class="punch"><span class="lbl">尚 未 出 發</span><span class="box">未　剪</span></div>
+  </div>
+
+  <div class="pawstamp">
+    <div class="paw"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><i class="pad"></i></div>
+    <span class="t2c">到　着</span>
+    <span class="rl"></span>
+    <span class="t3c">現 場 核 銷</span>
+  </div>
+
+  <div class="grain"></div>
+</div>
+</body>
+</html>

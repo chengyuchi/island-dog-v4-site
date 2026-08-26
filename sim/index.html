@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>島犬神隊友・決選展示站｜情境模擬</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+/* ============================================================
+   模式Ⅱ 情境模擬
+   手機框 1:1 重繪自 _v4/pages/附A1–附A3（同版式、同 tokens、同尺寸）；
+   畫面文字逐字取自 site_design/模擬文案.md（其來源即附A1–A3 既有 UI 文字）。
+   動效時長／緩動全部引用 shared/tokens.css 的動效 tokens。
+   ============================================================ */
+
+html,body{width:100%;height:100%;overflow:hidden;}
+body{background:var(--shell-bg);font-family:var(--font-sans);color:var(--ink);
+     -webkit-font-smoothing:antialiased;}
+.fit-wrap{position:fixed;left:0;top:0;right:0;bottom:0;}
+.fit-stage{background:var(--paper);
+           box-shadow:0 0 0 1px rgba(220,198,148,.20),0 18px 60px rgba(0,0,0,.5);}
+
+.slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+/* ---- 頁首／頁尾（沿附A1 版面）---- */
+.head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+.head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+.head .rt{display:flex;align-items:center;gap:18px;}
+.head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+.dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+.ticks{position:relative;z-index:2;height:11px;
+  background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+.foot{position:absolute;left:var(--M);right:var(--M);bottom:52px;z-index:9;
+      display:flex;align-items:flex-end;justify-content:space-between;
+      border-top:1.5px solid var(--blue);padding-top:14px;}
+.foot .tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;
+           padding:7px 20px 7px 24px;}
+.foot .fr{display:flex;align-items:center;gap:18px;}
+.foot .pg{font-family:var(--font-num);font-size:32px;line-height:1;color:var(--blue);letter-spacing:.04em;}
+.foot .pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+.stampnote{font-size:15px;letter-spacing:.16em;color:var(--red);
+           border:1px solid var(--red);padding:7px 16px;background:var(--paper-lt);}
+
+/* ---- 外殼小鍵（返回簡報／重置）---- */
+.shellbtn{border:1px solid var(--blue);background:var(--paper-lt);cursor:pointer;
+          font-family:var(--font-sans);font-size:12.5px;letter-spacing:.18em;color:var(--blue);
+          padding:6px 14px;
+          transition:background-color var(--d-base) var(--ease-out),color var(--d-base) var(--ease-out);}
+.shellbtn:hover{background:var(--blue);color:var(--paper);}
+.shellbtn[hidden]{display:none;}
+
+/* ============================================================
+   左欄：步驟說明（旁欄）
+   ============================================================ */
+.lcol{position:absolute;left:80px;top:186px;width:1006px;z-index:2;}
+.kicker{display:flex;align-items:baseline;gap:16px;margin-bottom:20px;}
+.kicker .big{font-family:var(--font-num);font-size:22px;letter-spacing:.16em;color:var(--red);}
+.kicker .lbl{font-size:13px;letter-spacing:.3em;color:var(--ink-60);}
+h1{font-family:var(--font-display);font-size:46px;line-height:1.36;letter-spacing:.004em;
+   font-weight:400;color:var(--ink);}
+h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:var(--red);opacity:.92;}
+
+.notes{margin-top:34px;border-top:1.5px solid var(--blue);}
+.nt{display:grid;grid-template-columns:44px 1fr;column-gap:20px;align-items:start;
+    padding:18px 2px;border-bottom:1px solid var(--rule);cursor:pointer;
+    opacity:.42;
+    transition:opacity var(--d-fast) var(--ease-out),background-color var(--d-fast) var(--ease-out);}
+.nt.is-on{opacity:1;background:rgba(244,236,213,.62);}
+.badge{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);
+       display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+       font-family:var(--font-num);font-size:15px;letter-spacing:.02em;margin-top:2px;}
+.badge.r{border-color:var(--red);color:var(--red);}
+.nt .t{display:block;font-size:23px;letter-spacing:.02em;color:var(--ink-80);}
+.nt .t b{font-weight:600;color:var(--blue);}
+.nt .t b.r{color:var(--red);}
+.nt .s{display:block;margin-top:9px;font-size:16px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+/* 操作指引（模擬文案文末核可之 6 句系統提示） */
+.guide{margin-top:22px;display:flex;align-items:center;gap:14px;
+       border:1px solid var(--blue);background:var(--paper-lt);padding:12px 18px;}
+.guide .k{font-size:12px;letter-spacing:.28em;color:var(--blue);white-space:nowrap;}
+.guide .t{font-size:17px;letter-spacing:.06em;color:var(--ink-80);}
+.guide .r{margin-left:auto;font-size:12.5px;letter-spacing:.14em;color:var(--ink-60);}
+.guide.is-warn{border-color:var(--red);background:rgba(150,64,44,.07);}
+.guide.is-warn .k,.guide.is-warn .t{color:var(--red);}
+
+/* 口徑卡（常駐可收合） */
+.caliber{margin-top:22px;display:flex;align-items:flex-start;gap:16px;
+         border-left:3px solid var(--red);padding:2px 0 2px 16px;}
+.caliber .k{font-size:12.5px;letter-spacing:.24em;color:var(--red);white-space:nowrap;padding-top:3px;
+            background:none;border:none;cursor:pointer;font-family:var(--font-sans);text-align:left;}
+.caliber .k::after{content:"　－";}
+.caliber.is-fold .k::after{content:"　＋";}
+.caliber .t{font-size:15.5px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+.caliber.is-fold .t{display:none;}
+
+/* ============================================================
+   手機框（1:1 取自附A1–A3）
+   ============================================================ */
+.rgrp{position:absolute;left:1100px;top:130px;width:560px;height:894px;z-index:2;
+      transform:scale(.925);transform-origin:50% 0;}
+.phone{position:absolute;left:78px;top:0;width:428px;height:894px;z-index:2;
+       background:#241F18;border-radius:46px;padding:14px;
+       box-shadow:0 8px 26px rgba(50,38,18,.30);}
+.screen{position:relative;width:400px;height:866px;border-radius:34px;overflow:hidden;
+        background:var(--app-bg);color:var(--app-ink);}
+
+/* 三屏：螢幕右滑切換（只動 transform／opacity） */
+.scr{position:absolute;left:0;top:0;width:400px;height:866px;background:var(--app-bg);
+     opacity:0;visibility:hidden;transform:translateX(100%);
+     transition:opacity var(--d-move) var(--ease-inout),
+                transform var(--d-move) var(--ease-inout),
+                visibility 0s linear var(--d-move);}
+.scr.is-on{opacity:1;visibility:visible;transform:translateX(0);
+     transition:opacity var(--d-move) var(--ease-inout),
+                transform var(--d-move) var(--ease-inout),
+                visibility 0s linear 0s;}
+.scr.is-back{transform:translateX(-30%);}
+
+/* 狀態列 */
+.sbar{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.sig{display:flex;align-items:flex-end;gap:2.5px;}
+.sig i{display:block;width:3px;background:var(--app-ink);opacity:.72;}
+.sig i:nth-child(1){height:4px;} .sig i:nth-child(2){height:6px;}
+.sig i:nth-child(3){height:8px;} .sig i:nth-child(4){height:10px;}
+.bat{width:22px;height:11px;border:1.2px solid var(--app-ink);opacity:.72;position:relative;border-radius:2px;}
+.bat::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:12px;background:var(--app-ink);}
+.bat::before{content:"";position:absolute;right:-3.5px;top:3px;bottom:3px;width:2px;background:var(--app-ink);}
+
+/* App bar */
+.abar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+      border-bottom:1px solid var(--app-line);}
+.abar .t{font-size:19px;letter-spacing:.06em;font-weight:600;color:var(--app-ink);}
+.abar .s{font-size:12px;letter-spacing:.2em;color:var(--app-ink60);}
+#scrTask .abar .s{font-size:11.5px;letter-spacing:.16em;color:#F7F2E6;background:var(--blue);padding:4px 10px;
+                  opacity:0;transition:opacity var(--d-fast) linear;}
+#scrTask .abar .s.is-on{opacity:1;}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;}
+#scrRoute .hero{height:206px;}
+#scrTask .hero{height:180px;}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;}
+#scrRoute .hero img{object-position:50% 46%;}
+#scrTask .hero img{object-position:44% 52%;}
+.hero .shade{position:absolute;left:0;right:0;bottom:0;
+  background:linear-gradient(to top,rgba(20,16,10,.82),rgba(20,16,10,0));}
+#scrRoute .hero .shade{height:118px;}
+#scrTask .hero .shade{height:96px;background:linear-gradient(to top,rgba(20,16,10,.78),rgba(20,16,10,0));}
+.hero .ov{position:absolute;left:20px;bottom:16px;}
+#scrTask .hero .ov{bottom:14px;opacity:0;transition:opacity var(--d-fast) linear;}
+#scrTask .hero .ov.is-on{opacity:1;}
+.hero .ov .l{font-size:12px;letter-spacing:.24em;color:rgba(247,242,230,.78);}
+.hero .ov .n{margin-top:6px;font-size:25px;letter-spacing:.05em;color:#F7F2E6;font-weight:600;}
+#scrTask .hero .ov .l{font-size:11.5px;}
+#scrTask .hero .ov .n{margin-top:5px;font-size:23px;}
+/* 14.1px ÷ .925（.rgrp 縮放）＝ 版面實際 13px */
+.hero .cred{position:absolute;right:0;bottom:0;font-size:14.1px;letter-spacing:.14em;
+            color:rgba(247,242,230,.9);background:rgba(20,16,10,.62);padding:4px 9px;}
+
+/* ---- 屏一：進度 ---- */
+.sec{padding:20px 20px 0;}
+#scrTask .sec{padding:0 20px;}
+.sec .hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+.sec .hd .k{font-size:12.5px;letter-spacing:.22em;color:var(--app-ink60);}
+.sec .hd .r{font-size:12px;letter-spacing:.14em;color:var(--red);
+            opacity:0;transition:opacity var(--d-fast) linear;}
+.sec .hd .r.is-on{opacity:1;}
+
+.pct{display:flex;align-items:baseline;gap:11px;opacity:0;transition:opacity var(--d-fast) linear;}
+.pct.is-on{opacity:1;}
+.pct .v{font-family:var(--font-num);font-size:52px;line-height:.92;color:var(--blue);letter-spacing:.01em;}
+.pct .u{font-size:15px;letter-spacing:.06em;color:var(--app-ink60);}
+.bar{margin-top:13px;height:15px;display:flex;}
+.bar .on{width:80%;background:var(--blue);transform:scaleX(0);transform-origin:left center;
+         transition:transform var(--d-fill) var(--ease-out);}
+.bar .on.is-filled{transform:scaleX(1);}
+.bar .off{width:20%;border:2px dashed var(--red);border-left:none;background:rgba(150,64,44,.07);}
+.bar .off.is-pulse{animation:gapPulse var(--d-pulse) ease-in-out infinite alternate;}
+@keyframes gapPulse{from{opacity:.55;}to{opacity:1;}}
+.barlb{margin-top:8px;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.1em;}
+.barlb .a{color:var(--blue);}
+.barlb .b{color:var(--red);}
+.barlb .b.is-on{font-weight:600;}
+
+.chips{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.chip{border:1px solid var(--app-line);background:var(--app-card);padding:11px 13px;}
+.chip.rd{border:1.5px dashed var(--red);background:rgba(150,64,44,.05);}
+.chip .k{font-size:11.5px;letter-spacing:.12em;color:var(--app-ink60);}
+.chip .v{margin-top:6px;font-family:var(--font-num);font-size:21px;color:var(--blue);letter-spacing:.04em;}
+.chip.rd .v{color:var(--red);}
+.chip .v em{font-style:normal;font-size:13px;color:var(--app-ink60);}
+
+/* 出發邀請 */
+.invite{margin:18px 20px 0;border:1.5px solid var(--blue);background:var(--app-card);}
+.invite .top{background:var(--blue);color:#F7F2E6;padding:10px 15px;
+             display:flex;align-items:center;justify-content:space-between;}
+.invite .top .t{font-size:15px;letter-spacing:.08em;}
+.invite .top .s{font-size:11px;letter-spacing:.16em;opacity:.8;}
+.invite .bd{padding:15px;}
+.invite .bd .q{font-size:18px;line-height:1.5;letter-spacing:.02em;color:var(--app-ink);}
+.invite .bd .q b{color:var(--red);font-weight:600;}
+.invite .peak{margin-top:12px;border-top:1px dashed var(--app-line);padding-top:11px;
+              display:flex;align-items:flex-start;gap:9px;}
+.invite .peak i{font-style:normal;width:5px;height:5px;background:var(--red);display:block;margin-top:6px;flex:none;}
+.invite .peak span{font-size:12.5px;line-height:1.58;letter-spacing:.02em;color:var(--red);}
+.btn{margin:13px 15px 15px;height:46px;background:var(--blue);color:#F7F2E6;
+     display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.14em;
+     border:none;font-family:var(--font-sans);width:calc(100% - 30px);cursor:pointer;}
+
+/* ---- 屏二：有效核銷 ---- */
+.sec .shd{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 10px;}
+.sec .shd .k{font-size:12.5px;letter-spacing:.22em;color:var(--app-ink60);}
+.sec .shd .r{font-size:11.5px;letter-spacing:.14em;color:var(--blue);
+             opacity:0;transition:opacity var(--d-fast) linear;}
+.sec .shd .r.is-on{opacity:1;}
+
+.verify{border:1.5px solid var(--blue);background:var(--app-card);}
+.verify .vt{background:var(--blue);color:#F7F2E6;padding:9px 14px;
+            display:flex;align-items:center;justify-content:space-between;}
+.verify .vt .a{font-size:14.5px;letter-spacing:.08em;}
+.verify .vt .b{font-size:10.5px;letter-spacing:.16em;opacity:.82;}
+.verify .vr{display:flex;align-items:center;gap:11px;padding:11px 14px;
+            border:none;border-bottom:1px solid var(--app-line);width:100%;
+            background:transparent;font-family:var(--font-sans);text-align:left;cursor:pointer;opacity:.5;
+            transition:opacity var(--d-fast) var(--ease-out),background-color var(--d-fast) var(--ease-out);}
+.verify .vr:last-child{border-bottom:none;}
+.verify .vr.is-next{opacity:1;}
+.verify .vr.is-done{opacity:1;background:var(--paper-lt);}
+.verify .vr[aria-disabled="true"]{cursor:default;}
+.tick{width:21px;height:21px;border-radius:50%;background:var(--app-line);position:relative;flex:none;
+      transition:background-color var(--d-fast) var(--ease-out);}
+.vr.is-done .tick{background:var(--blue);}
+.tick svg{position:absolute;left:0;top:0;width:21px;height:21px;}
+.tick svg path{fill:none;stroke:#F7F2E6;stroke-width:2;stroke-linecap:square;
+               stroke-dasharray:16;stroke-dashoffset:16;
+               transition:stroke-dashoffset var(--d-slow) var(--ease-out);}
+.vr.is-done .tick svg path{stroke-dashoffset:0;}
+.verify .vr .k{font-size:14.5px;letter-spacing:.02em;color:var(--app-ink);}
+.verify .vr .v{margin-left:auto;font-size:11.5px;letter-spacing:.12em;color:var(--blue);
+               opacity:0;transition:opacity var(--d-fast) linear;}
+.vr.is-done .v{opacity:1;}
+.verify.is-shake{animation:shake 260ms var(--ease-out) 1;}
+@keyframes shake{
+  0%{transform:translateX(0);}   20%{transform:translateX(-5px);}
+  40%{transform:translateX(5px);} 60%{transform:translateX(-3px);}
+  80%{transform:translateX(3px);} 100%{transform:translateX(0);}
+}
+
+/* 多訊號 */
+.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.sg{position:relative;overflow:hidden;border:1px dashed var(--app-line);background:var(--app-card);
+    padding:11px 10px;text-align:center;font-family:var(--font-sans);cursor:pointer;opacity:.5;
+    transition:opacity var(--d-fast) var(--ease-out),border-color var(--d-fast) var(--ease-out);}
+.sg.is-open{opacity:1;}
+.sg.is-done{opacity:1;border-style:solid;border-color:var(--blue);}
+.sg .ic{width:100%;height:22px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.sg .ic .qr{width:20px;height:20px;background:
+    linear-gradient(var(--blue),var(--blue)) 0 0/8px 8px no-repeat,
+    linear-gradient(var(--blue),var(--blue)) 100% 0/8px 8px no-repeat,
+    linear-gradient(var(--blue),var(--blue)) 0 100%/8px 8px no-repeat,
+    linear-gradient(var(--blue),var(--blue)) 100% 100%/5px 5px no-repeat;}
+.sg .ic .code{width:24px;height:16px;display:flex;gap:1.5px;align-items:stretch;}
+.sg .ic .code i{display:block;background:var(--blue);}
+.sg .ic .code i:nth-child(odd){width:2px;} .sg .ic .code i:nth-child(even){width:3.5px;opacity:.5;}
+.sg .ic .win{width:22px;height:22px;border:2px solid var(--blue);border-radius:50%;position:relative;}
+.sg .ic .win::after{content:"";position:absolute;left:9px;top:4px;width:2px;height:8px;background:var(--blue);}
+.sg .ic .win::before{content:"";position:absolute;left:10px;top:10px;width:6px;height:2px;background:var(--blue);}
+.sg .k{font-size:12px;letter-spacing:.06em;color:var(--app-ink);}
+.sg .v{margin-top:5px;font-size:10.5px;letter-spacing:.1em;color:var(--blue);
+       opacity:0;transition:opacity var(--d-fast) linear;}
+.sg.is-done .v{opacity:1;}
+.sg .scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--blue);opacity:0;}
+.sg.is-scan .scan{opacity:1;animation:scanline var(--d-scan) linear 1;}
+@keyframes scanline{from{transform:translateY(0);}to{transform:translateY(74px);}}
+.sgnote{margin-top:9px;font-size:11px;line-height:1.55;letter-spacing:.02em;color:var(--app-ink60);}
+
+/* 安全條（全程常駐） */
+.safety{margin-top:11px;border-left:3px solid var(--red);background:rgba(150,64,44,.055);padding:9px 12px;}
+.safety .k{font-size:11px;letter-spacing:.18em;color:var(--red);margin-bottom:5px;}
+.safety .t{font-size:12px;line-height:1.58;letter-spacing:.02em;color:var(--red);}
+
+.btnbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--app-card);
+        border-top:1px solid var(--app-line);padding:19px 20px;}
+.btnbar .btn{margin:0;width:100%;opacity:.5;cursor:default;
+             transition:background-color var(--d-base) var(--ease-out),opacity var(--d-base) var(--ease-out);}
+.btnbar .btn.is-ready{opacity:1;background:var(--red);cursor:pointer;}
+
+/* ---- 屏三：圖鑑 ---- */
+.ending{margin:16px 20px 0;border:1.5px solid var(--blue);background:var(--app-card);}
+.ending .et{background:var(--blue);color:#F7F2E6;padding:8px 14px;font-size:13px;letter-spacing:.18em;}
+.ending .eb{padding:14px;display:flex;align-items:center;gap:14px;}
+.ending .eb .tx{flex:1;}
+.ending .eb .tx .a{font-size:15.5px;line-height:1.5;letter-spacing:.02em;color:var(--app-ink);}
+.ending .eb .tx .a b{color:var(--blue);font-weight:600;}
+.ending .eb .tx .s{margin-top:7px;font-size:11.5px;line-height:1.5;letter-spacing:.02em;color:var(--app-ink60);}
+.ending .eb .v{text-align:right;flex:none;}
+.ending .eb .v .n{font-family:var(--font-num);font-size:38px;line-height:.9;color:var(--blue);}
+.ending .eb .v .n s{text-decoration:none;font-size:20px;color:var(--app-ink60);}
+.ending .eb .v .u{margin-top:5px;font-size:10.5px;letter-spacing:.12em;color:var(--app-ink60);}
+
+.list{position:relative;margin:16px 20px 0;}
+.list .lhd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;}
+.list .lhd .k{font-size:12px;letter-spacing:.22em;color:var(--app-ink60);}
+.list .lhd .r{font-size:11px;letter-spacing:.12em;color:var(--red);}
+.row{position:relative;padding:15px 0;border-bottom:1px solid var(--app-line);}
+.row:last-child{border-bottom:none;}
+.row .top{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;}
+.row .top .nm{font-size:15.5px;letter-spacing:.06em;color:var(--app-ink);font-weight:600;}
+.row .top .tg{font-size:10px;letter-spacing:.12em;padding:2px 7px;border:1px solid var(--blue);color:var(--blue);}
+.row .top .tg.done{background:var(--blue);color:#F7F2E6;}
+.row .top .tg.cur{border-color:var(--red);color:var(--red);}
+.row .top .sc{margin-left:auto;font-family:var(--font-num);font-size:14px;letter-spacing:.06em;color:var(--blue);}
+.row .top .sc s{text-decoration:none;font-size:11px;color:var(--app-ink60);}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;}
+.cl{height:24px;}
+.cl.on{background:var(--blue);}
+.cl.off{border:1.5px dashed var(--red);background:rgba(150,64,44,.06);
+        transition:background-color var(--d-slow) var(--ease-out),
+                   border-color var(--d-slow) var(--ease-out);}
+/* §4-6 碎片格亮起：底色轉 --ticket、外框轉 --blue；標籤與計數一律不動 */
+.cl.off.is-lit{background:var(--ticket);border-color:var(--blue);}
+
+/* 「到着」戳章：自屏二跨屏落在遷徙列上緣 */
+/* 落在遷徙列上緣：橫向落在「現場任務中」標籤與右側「8 / 10」計數之間的留白帶，
+   縱向跨過列的上緣，上下只壓到碎片格（圖形），不壓任何文字——
+   §4-5「戳章不壓字不壓圖說」；計數必須全程可讀，以佐證機制示意值未變。 */
+.dex-stamp{position:absolute;left:116px;top:-22px;z-index:5;width:76px;height:76px;border-radius:50%;
+           border:2.5px solid var(--red);background:rgba(247,242,230,.88);
+           display:flex;flex-direction:column;align-items:center;justify-content:center;
+           opacity:0;transform:rotate(-9deg) scale(1.3);
+           transition:opacity 140ms linear, transform var(--d-slow) var(--ease-stamp);}
+.dex-stamp.is-on{opacity:1;transform:rotate(-9deg) scale(1);}
+.dex-stamp::after{content:"";position:absolute;inset:5px;border:1px solid var(--red);border-radius:50%;opacity:.78;}
+.dex-stamp .t1{font-size:7.5px;letter-spacing:.18em;color:var(--red);}
+.dex-stamp .t2{font-family:var(--font-seal);font-size:20px;letter-spacing:.1em;color:var(--red);line-height:1.1;margin:2px 0;}
+.dex-stamp .rl{width:36px;height:1px;background:var(--red);opacity:.72;margin-bottom:3px;}
+.dex-stamp .t3{font-size:6.5px;letter-spacing:.14em;color:var(--red);}
+/* 落定後的墨韻擴散環，只播一次 */
+.dex-stamp .halo{position:absolute;left:-10px;top:-10px;right:-10px;bottom:-10px;
+                 border:2px solid var(--red);border-radius:50%;opacity:0;}
+.dex-stamp.is-halo .halo{animation:halo var(--d-base) var(--ease-out) 1;}
+@keyframes halo{from{opacity:.35;}to{opacity:0;}}
+
+.scent{margin:20px 20px 0;border-left:3px solid var(--blue);background:rgba(28,74,88,.05);padding:13px 13px;
+       transition:background-color var(--d-slow) var(--ease-out),border-left-color var(--d-slow) var(--ease-out);}
+.scent.is-on{background:rgba(28,74,88,.14);border-left-color:var(--red);}
+.scent .k{font-size:11px;letter-spacing:.18em;color:var(--blue);margin-bottom:5px;}
+.scent .t{font-size:12.5px;line-height:1.56;letter-spacing:.02em;color:var(--app-ink60);}
+
+/* tab bar（文字，不使用 icon 字型） */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--app-card);
+      border-top:1px solid var(--app-line);display:grid;grid-template-columns:repeat(4,1fr);}
+.tab{position:relative;display:flex;align-items:center;justify-content:center;
+     font-size:13px;letter-spacing:.1em;color:var(--app-ink60);
+     background:none;border:none;font-family:var(--font-sans);cursor:default;}
+.tab.link{cursor:pointer;}
+.tab.on{color:var(--blue);font-weight:600;}
+.tab.on::before{content:"";position:absolute;left:26px;right:26px;top:0;height:2px;background:var(--blue);}
+
+/* 對應編號圓標（貼在手機外緣，可點擊高亮左欄說明） */
+.pin{position:absolute;z-index:4;width:34px;height:34px;border-radius:50%;
+     display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+     font-family:var(--font-num);font-size:15px;cursor:pointer;
+     border:1.5px solid var(--blue);color:var(--blue);
+     transition:background-color var(--d-fast) var(--ease-out),color var(--d-fast) var(--ease-out);}
+.pin.r{border-color:var(--red);color:var(--red);}
+.pin.is-focus{background:var(--blue);color:var(--paper-lt);}
+.pin.r.is-focus{background:var(--red);color:var(--paper-lt);}
+.pin::after{content:"";position:absolute;left:100%;top:50%;width:22px;height:1px;background:currentColor;opacity:.55;}
+.p1{left:22px;top:332px;} .p2{left:22px;top:394px;} .p3{left:22px;top:632px;}
+
+/* 熱點對應的作用區：pin 點擊時圈出手機內對應區塊 */
+.zone{position:relative;}
+.zone.is-focus{box-shadow:0 0 0 2px var(--red);}
+</style>
+</head>
+<body class="shell-reset" data-mode="sim" data-root="../">
+
+<div class="fit-wrap" id="fitWrap">
+<div class="fit-stage" id="fitStage">
+<div class="slide">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選互動展示站　情境模擬</div>
+    <div class="rt">
+      <button type="button" class="shellbtn" id="backDeck" hidden>返 回 簡 報</button>
+      <button type="button" class="shellbtn" id="resetBtn">重 置 整 段</button>
+      <span class="num" id="headNum">一 道 閘 門 ・ 玩 家 端</span>
+    </div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <!-- ============ 左欄：旁欄步驟說明 ============ -->
+  <div class="lcol">
+    <div class="kicker">
+      <span class="big" id="kickBig">MOCKUP 01</span>
+      <span class="lbl" id="kickLbl">遊 戲 任 務 介 面 ・ 路 線 頁</span>
+    </div>
+
+    <h1 id="sideH1">日常最多拼到八成，<span class="hl">缺口本身就是邀請</span>。</h1>
+
+    <div class="notes" id="sideNotes"></div>
+
+    <div class="guide" id="guide">
+      <span class="k" id="guideK">操 作 指 引</span>
+      <span class="t" id="guideT"></span>
+      <span class="r">按 R 重置整段</span>
+    </div>
+
+    <div class="caliber" id="caliber">
+      <button type="button" class="k" id="caliberK">口 徑 說 明</button>
+      <span class="t" id="caliberT"></span>
+    </div>
+  </div>
+
+  <!-- ============ 手機框 ============ -->
+  <div class="rgrp">
+    <div class="pin p1" id="pin1" data-note="0">01</div>
+    <div class="pin r p2" id="pin2" data-note="1">02</div>
+    <div class="pin p3" id="pin3" data-note="2">03</div>
+
+    <div class="phone">
+      <div class="screen">
+
+        <!-- ---------- 屏一：路線頁（附A1） ---------- -->
+        <div class="scr" id="scrRoute">
+          <div class="sbar"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></div>
+          <div class="abar"><span class="t">記憶線</span><span class="s">路 線 層</span></div>
+
+          <div class="hero">
+            <img src="../assets/ghibli-platform-wait.jpg" alt="月台等車" decoding="async">
+            <div class="shade"></div>
+            <div class="ov"><div class="l">主 題 模 組 ・ 遷 徙</div><div class="n">記憶線</div></div>
+            <div class="cred">概念示意</div>
+          </div>
+
+          <div class="sec">
+            <div class="hd zone" id="zoneProg">
+              <span class="k">核 心 記 憶 進 度</span>
+              <span class="r" id="gapLbl">缺口 20%</span>
+            </div>
+            <div class="pct" id="pctBox"><span class="v">80%</span><span class="u">日常已拼到</span></div>
+            <div class="bar"><span class="on" id="barOn"></span><span class="off" id="barOff"></span></div>
+            <div class="barlb"><span class="a">日常養成・在家</span><span class="b" id="barlbB">核心記憶・現場</span></div>
+
+            <div class="chips">
+              <div class="chip"><div class="k">日常碎片</div><div class="v">8 <em>/ 10</em></div></div>
+              <div class="chip rd"><div class="k">核心碎片</div><div class="v">0 <em>/ 2</em></div></div>
+            </div>
+          </div>
+
+          <div class="invite zone" id="zoneInvite">
+            <div class="top"><span class="t">出發邀請</span><span class="s">一 道 閘 門</span></div>
+            <div class="bd">
+              <div class="q">最後兩成，<b>只能在真實鐵道完成</b>。</div>
+              <div class="peak"><i></i><span>建議平日離峰前往；任務時間窗內縮於末班車前安全裕度，逾時關閉。</span></div>
+            </div>
+            <button type="button" class="btn" id="departBtn">查看路線與時間窗</button>
+          </div>
+
+          <div class="tabs">
+            <button type="button" class="tab on">記憶線</button>
+            <button type="button" class="tab link" data-tab="dex">圖鑑</button>
+            <button type="button" class="tab" title="設計示意">島犬</button>
+            <button type="button" class="tab" title="設計示意">我的</button>
+          </div>
+        </div>
+
+        <!-- ---------- 屏二：到站任務頁（附A2） ---------- -->
+        <div class="scr" id="scrTask">
+          <div class="sbar"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></div>
+          <div class="abar"><span class="t">島犬站　現場任務</span><span class="s" id="doneChip">核 銷 完 成</span></div>
+
+          <div class="hero">
+            <img src="../assets/ghibli-seaview.jpg" alt="車窗海景" decoding="async">
+            <div class="shade"></div>
+            <div class="ov" id="taskOv"><div class="l">核 心 碎 片 亮 起</div><div class="n">遷徙 · 核心記憶</div></div>
+            <div class="cred">概念示意</div>
+          </div>
+
+          <div class="sec">
+            <div class="shd">
+              <span class="k">有 效 核 銷 檢 核</span>
+              <span class="r" id="allFour">四 項 全 數 成 立</span>
+            </div>
+            <div class="verify zone" id="verifyBox">
+              <div class="vt"><span class="a">有效核銷</span><span class="b">缺 一 不 可</span></div>
+            </div>
+
+            <div class="shd">
+              <span class="k">多 訊 號 核 銷</span>
+              <span class="r">不 單 靠 G P S</span>
+            </div>
+            <div class="signals zone" id="signalBox"></div>
+            <div class="sgnote">另配裝置風險規則與異常路徑偵測；資料最小化，不過度蒐集個資。</div>
+
+            <div class="safety zone" id="zoneSafety">
+              <div class="k">安 全 提 示</div>
+              <div class="t">月台末端與軌道周邊為地理禁區。任務時間窗已內縮於末班車前安全裕度，逾時自動關閉。</div>
+            </div>
+          </div>
+
+          <div class="btnbar">
+            <button type="button" class="btn" id="writeBtn">寫入圖鑑</button>
+          </div>
+        </div>
+
+        <!-- ---------- 屏三：圖鑑頁（附A3） ---------- -->
+        <div class="scr" id="scrDex">
+          <div class="sbar"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></div>
+          <div class="abar"><span class="t">島犬圖鑑</span><span class="s">五 主 題</span></div>
+
+          <div class="ending zone" id="zoneEnding">
+            <div class="et">結 局 條 件</div>
+            <div class="eb">
+              <div class="tx">
+                <div class="a">五種記憶主題的<b>核心記憶全數尋回</b></div>
+                <div class="s">九軌是收集地圖，不是通關清單——不必走完九條路線。</div>
+              </div>
+              <div class="v"><div class="n">2<s> / 5</s></div><div class="u">主 題 已 達 成</div></div>
+            </div>
+          </div>
+
+          <div class="list zone" id="zoneList">
+            <div class="lhd">
+              <span class="k">主 題 收 集 進 度</span>
+              <span class="r">虛 線 格 ＝ 只 能 在 現 場</span>
+            </div>
+            <div id="dexRows"></div>
+          </div>
+
+          <div class="scent zone" id="scentBox">
+            <div class="k">氣 味 碎 片 ・ 站 外</div>
+            <div class="t">核心記憶完成後，島犬會在站外聞到氣味殘影，帶玩家走進市場、老街與商圈。</div>
+          </div>
+
+          <div class="tabs">
+            <button type="button" class="tab link" data-tab="route">記憶線</button>
+            <button type="button" class="tab on">圖鑑</button>
+            <button type="button" class="tab" title="設計示意">島犬</button>
+            <button type="button" class="tab" title="設計示意">我的</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">情 境 模 擬</div>
+    <div class="fr">
+      <span class="stampnote">設 計 示 意 ・ 非 實 績</span>
+      <span class="pg" id="footPg">01<s>／03</s></span>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+</div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     文案資料：全部逐字取自 site_design/模擬文案.md
+     （其來源即附A1／附A2／附A3 既有 UI 文字與左欄說明）
+     ============================================================ */
+  var SIDE = {
+    route: {
+      kickBig: 'MOCKUP 01',
+      kickLbl: '遊 戲 任 務 介 面 ・ 路 線 頁',
+      h1: '日常最多拼到八成，<span class="hl">缺口本身就是邀請</span>。',
+      notes: [
+        { n: '01', r: false, title: '核心記憶進度：藍色實心八成',
+          sub: '日常碎片由遛狗 GPS 里程、通勤打卡與簽到累積；刻意易得，不設稀有度賭局。介面沿用全簿語意：藍＝日常已完成。' },
+        { n: '02', r: true, title: '核心記憶缺口：紅色虛線兩成',
+          sub: '核心碎片只在指定車站與列車任務取得，稀有度來自地理位置而非掉落率。虛線代表「不會掉落、只能親自抵達」。' },
+        { n: '03', r: false, title: '出發邀請：時間窗與離峰引導寫進 UI',
+          sub: '中內容提供平日離峰版行程；任務時間窗內縮於末班車前安全裕度，並於遊戲內硬性提示——導流的目標是重新分配，不是製造新尖峰。' }
+      ],
+      caliber: '介面為設計示意，非開發完成品。線名採世界觀名稱「記憶線」，站名採「島犬站」；真實路線與站名於選線定案後替換。畫面中所有進度為機制示意（80/20 為待驗證參數），不代表任何實測數據。島犬為遊戲內虛擬夥伴，非實體攜犬搭乘。',
+      pg: '01', num: '一 道 閘 門 ・ 玩 家 端'
+    },
+    task: {
+      kickBig: 'MOCKUP 02',
+      kickLbl: '遊 戲 任 務 介 面 ・ 到 站 任 務 頁',
+      h1: '一次核銷，<span class="hl">四項條件缺一不可</span>。',
+      notes: [
+        { n: '01', r: false, title: '有效核銷的四項條件同時成立才算數',
+          sub: '不重複帳號 + 指定時間窗 + 合法錨點到達 + 完成規定任務；排除工作人員、測試帳號與異常行為。核心記憶的歸屬只認到場帳號，不可轉讓。' },
+        { n: '02', r: false, title: '多訊號核銷，不單靠 GPS',
+          sub: '票券或活動碼、站點 QR、合理時間窗，另配裝置風險規則與異常路徑偵測；同時遵守資料最小化，不過度蒐集個資。' },
+        { n: '03', r: true, title: '安全硬規則寫進任務介面，不只寫在文件裡',
+          sub: '月台末端與軌道周邊以 geofence 排除為地理禁區；時間窗內縮於末班車前安全裕度並硬性提示；無人站任務標示無廁所、無遮蔽與緊急聯絡資訊。' }
+      ],
+      caliber: '介面為設計示意，非開發完成品；畫面未顯示任何實測數值、日期或帳號。站名採世界觀名稱「島犬站」，真實站名於選線定案後替換。核銷結果之成效歸屬依兩本帳紀律處理：本頁屬第一本帳（可直接報告）。島犬為遊戲內虛擬夥伴，非實體攜犬搭乘。',
+      pg: '02', num: '有 效 核 銷 ・ 現 場 端'
+    },
+    dex: {
+      kickBig: 'MOCKUP 03',
+      kickLbl: '遊 戲 任 務 介 面 ・ 圖 鑑 頁',
+      h1: '收集機制本身，<span class="hl">就是主題論證</span>。',
+      notes: [
+        { n: '01', r: false, title: '結局條件是「五主題核心記憶全數尋回」',
+          sub: '九軌是收集地圖，不是通關清單——玩家不必走完九條路線，但每一條都讓島犬的身世更完整。集滿五主題核心記憶即觸發結局。' },
+        { n: '02', r: true, title: '每個主題都留著同樣的兩成缺口',
+          sub: '圖鑑沿用全簿語言：藍色實色格＝日常養成可完成；紅色虛線格＝核心記憶，只能在真實鐵道核銷。此語言與簡報第 5 頁碎片卡完全共用。' },
+        { n: '03', r: false, title: '核心記憶不可合成、不可轉讓、不可兌換',
+          sub: '重複的日常碎片可合成升級或兌換裝飾內容以防數值通膨；核心記憶必須親自抵達——身世由親歷組成，這是主題，不是市場。' }
+      ],
+      caliber: '介面為設計示意，非開發完成品。畫面中的收集進度為機制示意，不代表任何實測數據或玩家實績。路線層採世界觀名稱，真實軌道系統與站名於選線定案後替換。',
+      pg: '03', num: '收 集 世 界 ・ 五 種 島 嶼 記 憶'
+    }
+  };
+
+  /* 新增系統提示清單（模擬文案文末 6 句，逐字） */
+  var HINT = {
+    order:  '請依序完成上一步',
+    verify: '點擊四項條件，依序驗證',
+    scan:   '點任一訊號格，開始掃描',
+    doing:  '掃描中',
+    write:  '點「寫入圖鑑」完成核銷',
+    reset:  '按 R 重置整段'
+  };
+
+  /* 四條件：順序鎖定（附A2 verify vr 原文） */
+  var CONDS = [
+    { k: '不重複帳號',   v: '已驗證' },
+    { k: '指定時間窗',   v: '在窗內' },
+    { k: '合法錨點到達', v: '已驗證' },
+    { k: '完成規定任務', v: '已完成' }
+  ];
+
+  /* 三訊號（附A2 sg 原文） */
+  var SIGS = [
+    { k: '活動碼',  v: '已比對', ic: '<span class="code"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' },
+    { k: '站點 QR', v: '已掃描', ic: '<span class="qr"></span>' },
+    { k: '時間窗',  v: '在窗內', ic: '<span class="win"></span>' }
+  ];
+
+  /* 五主題列（附A3 row 原文；計數為機制示意值，全程不變） */
+  var THEMES = [
+    { nm: '土地', tag: '核心已尋回', cls: 'done', sc: '10', tot: '10', on: 10 },
+    { nm: '海洋', tag: '日常已滿',   cls: '',     sc: '8',  tot: '10', on: 8 },
+    { nm: '產業', tag: '核心已尋回', cls: 'done', sc: '10', tot: '10', on: 10 },
+    { nm: '遷徙', tag: '現場任務中', cls: 'cur',  sc: '8',  tot: '10', on: 8, target: true },
+    { nm: '共生', tag: '日常已滿',   cls: '',     sc: '8',  tot: '10', on: 8 }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var el = {
+    stage: $('fitStage'), wrap: $('fitWrap'),
+    kickBig: $('kickBig'), kickLbl: $('kickLbl'), sideH1: $('sideH1'),
+    sideNotes: $('sideNotes'), guide: $('guide'), guideK: $('guideK'), guideT: $('guideT'),
+    caliber: $('caliber'), caliberK: $('caliberK'), caliberT: $('caliberT'),
+    headNum: $('headNum'), footPg: $('footPg'),
+    backDeck: $('backDeck'), resetBtn: $('resetBtn'),
+    scr: { route: $('scrRoute'), task: $('scrTask'), dex: $('scrDex') },
+    barOn: $('barOn'), barOff: $('barOff'), pctBox: $('pctBox'),
+    gapLbl: $('gapLbl'), barlbB: $('barlbB'), departBtn: $('departBtn'),
+    verifyBox: $('verifyBox'), allFour: $('allFour'), signalBox: $('signalBox'),
+    writeBtn: $('writeBtn'), taskOv: $('taskOv'), doneChip: $('doneChip'),
+    dexRows: $('dexRows'), scentBox: $('scentBox'),
+    pins: [$('pin1'), $('pin2'), $('pin3')]
+  };
+
+  /* pin／說明段對應的手機內作用區（熱點圖 A1／A2 第 4 點） */
+  var ZONES = {
+    route: ['zoneProg', 'zoneProg', 'zoneInvite'],
+    task:  ['verifyBox', 'signalBox', 'zoneSafety'],
+    dex:   ['zoneEnding', 'zoneList', 'scentBox']
+  };
+
+  var ORDER = ['route', 'task', 'dex'];
+  var cur = 'route';
+  var noteRows = [];
+  var condRows = [];
+  var sigCells = [];
+  var dexStamp = null;
+  var timers = [];
+  var st = { conds: 0, sigs: [false, false, false], scanning: -1, filled: false, wrote: false };
+
+  function clearTimers() {
+    timers.forEach(function (t) { if (t) { clearTimeout(t); } });
+    timers = [];
+  }
+  function later(ms, fn) { var t = Site.after(ms, fn); if (t) { timers.push(t); } return t; }
+
+  /* ============================================================
+     左欄渲染
+     ============================================================ */
+  function renderSide(key) {
+    var d = SIDE[key];
+    el.kickBig.textContent = d.kickBig;
+    el.kickLbl.textContent = d.kickLbl;
+    el.sideH1.innerHTML = d.h1;
+    el.headNum.textContent = d.num;
+    el.footPg.innerHTML = d.pg + '<s>／03</s>';
+    el.caliberT.textContent = d.caliber;
+
+    el.sideNotes.textContent = '';
+    noteRows = d.notes.map(function (n, i) {
+      var row = document.createElement('div');
+      row.className = 'nt';
+      var b = document.createElement('span');
+      b.className = 'badge' + (n.r ? ' r' : '');
+      b.textContent = n.n;
+      var wrap = document.createElement('span');
+      var t = document.createElement('span');
+      t.className = 't';
+      var bold = document.createElement('b');
+      if (n.r) { bold.className = 'r'; }
+      bold.textContent = n.title;
+      t.appendChild(bold);
+      var s = document.createElement('span');
+      s.className = 's';
+      s.textContent = n.sub;
+      wrap.appendChild(t);
+      wrap.appendChild(s);
+      row.appendChild(b);
+      row.appendChild(wrap);
+      row.addEventListener('click', function () { focusNote(i); });
+      el.sideNotes.appendChild(row);
+      return row;
+    });
+  }
+
+  function setStep(i) {
+    noteRows.forEach(function (r, k) { r.classList.toggle('is-on', k === i); });
+    el.pins.forEach(function (p, k) { p.classList.toggle('is-focus', k === i); });
+  }
+
+  function clearZones() {
+    Array.prototype.forEach.call(document.querySelectorAll('.zone'), function (z) {
+      z.classList.remove('is-focus');
+    });
+  }
+
+  function focusNote(i) {
+    setStep(i);
+    clearZones();
+    var z = $(ZONES[cur][i]);
+    if (z) { z.classList.add('is-focus'); }
+  }
+
+  el.pins.forEach(function (p) {
+    p.addEventListener('click', function () { focusNote(parseInt(p.getAttribute('data-note'), 10)); });
+  });
+
+  el.caliberK.addEventListener('click', function () { el.caliber.classList.toggle('is-fold'); });
+
+  /* 只用模擬文案核可的 6 句提示；該屏沒有對應提示時，
+     整條左半留空，僅保留常駐的「按 R 重置整段」，不自造新句。 */
+  function hint(text, warn) {
+    var has = !!text;
+    el.guideK.style.display = has ? '' : 'none';
+    el.guideT.style.display = has ? '' : 'none';
+    el.guideT.textContent = text || '';
+    el.guide.classList.toggle('is-warn', !!warn);
+    el.guideK.textContent = warn ? '順 序 鎖 定' : '操 作 指 引';
+  }
+
+  /* ============================================================
+     屏二：四條件與三訊號
+     ============================================================ */
+  function buildTask() {
+    CONDS.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vr';
+      b.innerHTML =
+        '<span class="tick"><svg viewBox="0 0 21 21"><path d="M5.5 10.5 L9 14 L15.5 7"></path></svg></span>' +
+        '<span class="k"></span><span class="v"></span>';
+      b.querySelector('.k').textContent = c.k;
+      b.querySelector('.v').textContent = c.v;
+      b.addEventListener('click', function () { tapCond(i); });
+      el.verifyBox.appendChild(b);
+      condRows.push(b);
+    });
+
+    SIGS.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sg';
+      b.innerHTML = '<span class="scan"></span><div class="ic">' + s.ic +
+                    '</div><div class="k"></div><div class="v"></div>';
+      b.querySelector('.k').textContent = s.k;
+      b.querySelector('.v').textContent = s.v;
+      b.addEventListener('click', function () { tapSig(i); });
+      el.signalBox.appendChild(b);
+      sigCells.push(b);
+    });
+  }
+
+  function sigDone() { return st.sigs.every(function (v) { return v; }); }
+
+  function paintConds() {
+    condRows.forEach(function (r, i) {
+      r.classList.toggle('is-done', i < st.conds);
+      r.classList.toggle('is-next', i === st.conds);
+      r.setAttribute('aria-disabled', i > st.conds ? 'true' : 'false');
+    });
+    var all = st.conds >= CONDS.length;
+    el.allFour.classList.toggle('is-on', all);
+    sigCells.forEach(function (c) { c.classList.toggle('is-open', all); });
+  }
+
+  function tapCond(i) {
+    if (i === st.conds) {
+      st.conds += 1;
+      paintConds();
+      hint(st.conds < CONDS.length ? HINT.verify : HINT.scan);
+      return;
+    }
+    if (i > st.conds) {
+      /* 亂序：抖動 ＋ 提示①「請依序完成上一步」 */
+      el.verifyBox.classList.remove('is-shake');
+      void el.verifyBox.offsetWidth;
+      el.verifyBox.classList.add('is-shake');
+      hint(HINT.order, true);
+    }
+  }
+
+  function tapSig(i) {
+    if (st.conds < CONDS.length || st.sigs[i]) { return; }
+    var cell = sigCells[i];
+    /* 掃描期間再次點擊視為取消（動效規格 §4-4） */
+    if (st.scanning === i) {
+      cell.classList.remove('is-scan');
+      st.scanning = -1;
+      hint(HINT.scan);
+      return;
+    }
+    if (st.scanning >= 0) { sigCells[st.scanning].classList.remove('is-scan'); }
+    st.scanning = i;
+    cell.classList.add('is-scan');
+    hint(HINT.doing);
+    later(1200, function () {
+      cell.classList.remove('is-scan');
+      cell.classList.add('is-done');
+      st.sigs[i] = true;
+      st.scanning = -1;
+      if (sigDone()) { taskComplete(); } else { hint(HINT.scan); }
+    });
+  }
+
+  function taskComplete() {
+    el.taskOv.classList.add('is-on');
+    el.doneChip.classList.add('is-on');
+    el.writeBtn.classList.add('is-ready');
+    hint(HINT.write);
+  }
+
+  /* ============================================================
+     屏三：圖鑑
+     ============================================================ */
+  function buildDex() {
+    THEMES.forEach(function (t) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var top = document.createElement('div');
+      top.className = 'top';
+      top.innerHTML = '<span class="nm"></span><span class="tg"></span><span class="sc"></span>';
+      top.querySelector('.nm').textContent = t.nm;
+      var tg = top.querySelector('.tg');
+      tg.textContent = t.tag;
+      if (t.cls) { tg.classList.add(t.cls); }
+      top.querySelector('.sc').innerHTML = t.sc + '<s> / ' + t.tot + '</s>';
+      row.appendChild(top);
+
+      var cells = document.createElement('div');
+      cells.className = 'cells';
+      for (var i = 0; i < 10; i++) {
+        var c = document.createElement('span');
+        c.className = 'cl ' + (i < t.on ? 'on' : 'off');
+        cells.appendChild(c);
+      }
+      row.appendChild(cells);
+
+      if (t.target) {
+        dexStamp = document.createElement('div');
+        dexStamp.className = 'dex-stamp';
+        dexStamp.innerHTML = '<span class="halo"></span><span class="t1">島 犬 站</span>' +
+          '<span class="t2">到　着</span><span class="rl"></span><span class="t3">現 場 核 銷</span>';
+        row.appendChild(dexStamp);
+        row.setAttribute('data-target', '1');
+      }
+      el.dexRows.appendChild(row);
+    });
+  }
+
+  /* S3-1 戳章落定 → S3-2 碎片格亮起 → S3-3 氣味碎片強調 */
+  function runDexSequence() {
+    later(120, function () {
+      dexStamp.classList.add('is-on');
+      later(60, function () { dexStamp.classList.add('is-halo'); });
+      setStep(0);
+      later(260, function () {
+        var row = el.dexRows.querySelector('[data-target]');
+        Array.prototype.forEach.call(row.querySelectorAll('.cl.off'), function (c, i) {
+          later(i * 40, function () { c.classList.add('is-lit'); });
+        });
+        setStep(1);
+        later(400, function () {
+          el.scentBox.classList.add('is-on');
+          setStep(2);
+        });
+      });
+    });
+  }
+
+  /* ============================================================
+     屏一：進場填充與缺口脈動
+     ============================================================ */
+  function runRouteSequence() {
+    if (st.filled) {
+      el.pctBox.classList.add('is-on');
+      el.barOn.classList.add('is-filled');
+      el.gapLbl.classList.add('is-on');
+      el.barlbB.classList.add('is-on');
+      el.barOff.classList.add('is-pulse');
+      setStep(2);
+      return;
+    }
+    later(200, function () {
+      el.barOn.classList.add('is-filled');
+      el.pctBox.classList.add('is-on');
+      setStep(0);
+      later(900, function () {
+        st.filled = true;
+        el.gapLbl.classList.add('is-on');
+        el.barlbB.classList.add('is-on');
+        el.barOff.classList.add('is-pulse');
+        setStep(1);
+        later(400, function () { setStep(2); });
+      });
+    });
+  }
+
+  /* ============================================================
+     屏切換（螢幕右滑）
+     ============================================================ */
+  function show(key, silent) {
+    if (!SIDE[key]) { key = 'route'; }
+    var to = ORDER.indexOf(key);
+    Object.keys(el.scr).forEach(function (k) {
+      var s = el.scr[k];
+      s.classList.toggle('is-on', k === key);
+      s.classList.toggle('is-back', k !== key && ORDER.indexOf(k) < to);
+    });
+    cur = key;
+    renderSide(key);
+    clearZones();
+
+    if (key === 'route') { hint(null); runRouteSequence(); }
+    if (key === 'task') {
+      paintConds();
+      hint(st.conds < CONDS.length ? HINT.verify : (sigDone() ? HINT.write : HINT.scan));
+      setStep(0);
+    }
+    if (key === 'dex') { hint(null); setStep(0); }
+
+    if (!silent) { Site.replaceArg(key); }
+  }
+
+  /* ============================================================
+     重置整段（R）
+     ============================================================ */
+  function resetAll() {
+    clearTimers();
+    st = { conds: 0, sigs: [false, false, false], scanning: -1, filled: false, wrote: false };
+    el.barOn.classList.remove('is-filled');
+    el.barOff.classList.remove('is-pulse');
+    el.pctBox.classList.remove('is-on');
+    el.gapLbl.classList.remove('is-on');
+    el.barlbB.classList.remove('is-on');
+    el.taskOv.classList.remove('is-on');
+    el.doneChip.classList.remove('is-on');
+    el.writeBtn.classList.remove('is-ready');
+    el.allFour.classList.remove('is-on');
+    el.scentBox.classList.remove('is-on');
+    condRows.forEach(function (r) { r.classList.remove('is-done', 'is-next'); });
+    sigCells.forEach(function (c) { c.classList.remove('is-done', 'is-scan', 'is-open'); });
+    if (dexStamp) { dexStamp.classList.remove('is-on', 'is-halo'); }
+    Array.prototype.forEach.call(el.dexRows.querySelectorAll('.cl.off'), function (c) {
+      c.classList.remove('is-lit');
+    });
+    paintConds();
+    show('route');
+  }
+
+  /* ============================================================
+     操作綁定
+     ============================================================ */
+  el.departBtn.addEventListener('click', function () { show('task'); });
+
+  el.writeBtn.addEventListener('click', function () {
+    if (!sigDone() || st.wrote) { return; }
+    st.wrote = true;
+    show('dex');
+    runDexSequence();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab.link'), function (t) {
+    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
+  });
+
+  el.resetBtn.addEventListener('click', resetAll);
+
+  /* 跨模式回路：由簡報浮動鍵進來時，提供「返回簡報」回到原頁 */
+  var back = Site.peekReturn();
+  if (back) {
+    el.backDeck.hidden = false;
+    el.backDeck.addEventListener('click', function () {
+      Site.clearReturn();
+      Site.go('deck', back);
+    });
+  }
+
+  Site.onKey(function (ev) {
+    var k = ev.key;
+    if (k === 'r' || k === 'R') { resetAll(); return true; }
+    if (k === 'Escape' && back) { Site.clearReturn(); Site.go('deck', back); return true; }
+    return false;
+  });
+
+  /* ============================================================
+     啟動
+     ============================================================ */
+  Site.mountStage(el.wrap, el.stage);
+  buildTask();
+  buildDex();
+  paintConds();
+
+  Site.init({
+    mode: 'sim',
+    root: document.body.getAttribute('data-root'),
+    defaultArg: 'route',
+    onRoute: function (route) { show(route.arg || 'route', true); }
+  });
+}());
+</script>
+</body>
+</html>

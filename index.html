@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>島犬神隊友・決選互動展示｜入口頁</title>
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+/* ===========================================================
+   入口頁：視覺逐字沿用 _v4/site_design/入口頁.html 設計定稿。
+   本檔僅新增「視窗適配外框」，票面本身一個像素都沒動。
+   §6 reduced-motion 降級規則統一由 shared/tokens.css 提供。
+   =========================================================== */
+
+/* ===========================================================
+   島犬神隊友・決選互動展示站　入口頁
+   design tokens 沿用全簿（_v4/pages/頁01.html）
+   =========================================================== */
+:root{
+  --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+  --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+  --blue:#1C4A58; --blue-lt:#2E6B7B; --blue-pale:#9DB4BC;
+  --red:#96402C; --red-lt:#B5644E;
+  --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+  --ticket:#DCC694; --ticket-lt:#F4ECD5;
+  --M:80px; --T:74px; --B:52px; --W:1760px;
+  --tk-W:1440px; --tk-H:430px; --tk-stub:200px;
+  /* 動效變數：加上 .no-motion 後全部歸零（見 動效規格.md §6） */
+  --d-fast:140ms; --d-base:180ms; --d-slow:260ms;
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --ease-stamp:cubic-bezier(.2,1.5,.4,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+/* 由 .fit-wrap / .fit-stage 承載視窗適配，原 1920×1080 版面尺寸移至 .stage 本身 */
+html,body{width:100%;height:100%;overflow:hidden;}
+body{background:var(--shell-bg);color:var(--ink);
+     font-family:"PingFang TC","Heiti TC",sans-serif;-webkit-font-smoothing:antialiased;}
+.num{font-family:Futura,"Avenir Next",sans-serif;}
+
+.stage{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+
+/* ---- 紙質顆粒：全站僅當前畫面掛一層 ---- */
+.grain{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+/* ---- 頁首／頁尾軌條 ---- */
+.head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+.head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+.head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+.dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+.ticks{position:relative;z-index:2;height:11px;
+  background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+.foot{position:absolute;left:var(--M);right:var(--M);bottom:var(--B);z-index:2;
+      display:flex;align-items:flex-end;justify-content:space-between;
+      border-top:1.5px solid var(--blue);padding-top:14px;}
+.tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;padding:7px 20px 7px 24px;}
+.foot .rt{display:flex;align-items:baseline;gap:22px;}
+.foot .rt .f{font-size:14px;letter-spacing:.14em;color:var(--ink-60);}
+.pg{font-size:32px;color:var(--blue);letter-spacing:.06em;}
+
+/* ---- 標題區（票面上方）---- */
+.lead{position:relative;z-index:2;margin-top:36px;text-align:center;}
+.kicker{display:flex;align-items:baseline;justify-content:center;gap:20px;}
+.kicker .big{font-size:20px;letter-spacing:.18em;color:var(--red);}
+.kicker .sep{width:34px;height:1px;background:var(--rule-d);transform:translateY(-6px);}
+.kicker .lbl{font-size:13.5px;letter-spacing:.34em;color:var(--ink-60);}
+h1{margin-top:16px;font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+   font-size:56px;line-height:1.18;letter-spacing:.03em;font-weight:400;color:var(--ink);}
+h1 .dot{color:var(--red);padding:0 .06em;}
+.team{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:16px;}
+.team .k{font-size:13px;letter-spacing:.3em;color:var(--blue);}
+.team .v{font-size:21px;letter-spacing:.1em;color:var(--ink-80);}
+.team .vr{width:1px;height:17px;background:var(--rule-d);}
+.tagline{margin-top:16px;font-size:21px;line-height:1.5;letter-spacing:.05em;color:var(--ink-60);}
+.tagline em{font-style:normal;color:var(--red);position:relative;white-space:nowrap;}
+.tagline em::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--red);opacity:.9;}
+
+/* ===========================================================
+   硬票本體（撕票齒線／票號／剪票缺角）
+   =========================================================== */
+.tk-wrap{position:absolute;left:240px;top:392px;z-index:3;width:var(--tk-W);height:var(--tk-H);
+  filter:drop-shadow(0 2px 0 rgba(70,52,22,.18)) drop-shadow(0 12px 24px rgba(70,52,22,.10));}
+.cut-note{position:absolute;left:44px;top:-24px;font-size:12.5px;letter-spacing:.22em;color:var(--red);}
+.cut-note::after{content:"";position:absolute;left:-18px;top:2px;width:1px;height:22px;background:var(--red);opacity:.8;}
+
+.ticket{position:relative;width:var(--tk-W);height:var(--tk-H);background:var(--ticket);
+  clip-path:polygon(0px 30px, 30px 0px, 44px 0px, 56.1px 13px, 68.1px 0px, 80.2px 13px, 92.3px 0px, 104.4px 13px, 116.4px 0px, 128.5px 13px, 140.6px 0px, 152.6px 13px, 164.7px 0px, 176.8px 13px, 188.9px 0px, 200.9px 13px, 213.0px 0px, 225.1px 13px, 237.1px 0px, 249.2px 13px, 261.3px 0px, 273.4px 13px, 285.4px 0px, 297.5px 13px, 309.6px 0px, 321.6px 13px, 333.7px 0px, 345.8px 13px, 357.9px 0px, 369.9px 13px, 382.0px 0px, 394.1px 13px, 406.1px 0px, 418.2px 13px, 430.3px 0px, 442.4px 13px, 454.4px 0px, 466.5px 13px, 478.6px 0px, 490.6px 13px, 502.7px 0px, 514.8px 13px, 526.9px 0px, 538.9px 13px, 551.0px 0px, 563.1px 13px, 575.1px 0px, 587.2px 13px, 599.3px 0px, 611.4px 13px, 623.4px 0px, 635.5px 13px, 647.6px 0px, 659.6px 13px, 671.7px 0px, 683.8px 13px, 695.9px 0px, 707.9px 13px, 720.0px 0px, 732.1px 13px, 744.1px 0px, 756.2px 13px, 768.3px 0px, 780.4px 13px, 792.4px 0px, 804.5px 13px, 816.6px 0px, 828.6px 13px, 840.7px 0px, 852.8px 13px, 864.9px 0px, 876.9px 13px, 889.0px 0px, 901.1px 13px, 913.1px 0px, 925.2px 13px, 937.3px 0px, 949.4px 13px, 961.4px 0px, 973.5px 13px, 985.6px 0px, 997.6px 13px, 1009.7px 0px, 1021.8px 13px, 1033.9px 0px, 1045.9px 13px, 1058.0px 0px, 1070.1px 13px, 1082.1px 0px, 1094.2px 13px, 1106.3px 0px, 1118.4px 13px, 1130.4px 0px, 1142.5px 13px, 1154.6px 0px, 1166.6px 13px, 1178.7px 0px, 1190.8px 13px, 1202.9px 0px, 1214.9px 13px, 1227.0px 0px, 1239.1px 13px, 1251.1px 0px, 1263.2px 13px, 1275.3px 0px, 1287.4px 13px, 1299.4px 0px, 1311.5px 13px, 1323.6px 0px, 1335.6px 13px, 1347.7px 0px, 1359.8px 13px, 1371.9px 0px, 1383.9px 13px, 1396.0px 0px, 1440px 0px, 1440px 406px, 1416px 430px, 0px 430px);}
+.ticket .fibre{position:absolute;inset:0;pointer-events:none;opacity:.32;
+  background-image:repeating-linear-gradient(92deg,rgba(120,92,42,.32) 0 1px,transparent 1px 5px);}
+
+/* ---- 左票根 ---- */
+.stub{position:absolute;left:0;top:0;width:var(--tk-stub);height:100%;background:var(--ticket-lt);
+      padding:44px 16px 26px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;}
+.stub .vt{writing-mode:vertical-rl;font-size:19px;letter-spacing:.3em;color:var(--blue);line-height:1;}
+.stub .no{display:block;font-size:44px;color:var(--blue);letter-spacing:.06em;line-height:1;}
+.stub .nk{display:block;margin-top:9px;font-size:11.5px;letter-spacing:.28em;color:var(--ink-60);text-align:center;}
+.stub .bt{text-align:center;}
+.perf{position:absolute;left:var(--tk-stub);top:0;width:0;height:100%;
+      border-left:2px dashed rgba(90,66,30,.62);}
+
+/* ---- 票面主體 ---- */
+.tk-main{position:absolute;left:var(--tk-stub);top:0;right:0;bottom:0;
+         padding:40px 36px 34px;display:flex;flex-direction:column;}
+.tk-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+         padding-bottom:13px;border-bottom:1px solid rgba(90,66,30,.42);}
+.tk-head .l{display:flex;align-items:center;gap:14px;}
+.tk-head .l i{font-style:normal;display:block;width:6px;height:6px;background:var(--red);flex:none;}
+.tk-head .l .t{font-size:20px;letter-spacing:.2em;color:#231F17;}
+.tk-head .r{display:flex;align-items:center;gap:16px;}
+.tk-chip{border:1px solid rgba(90,66,30,.6);padding:4px 12px;font-size:13px;letter-spacing:.16em;color:#4B3A1E;}
+.tk-issue{font-size:12.5px;letter-spacing:.16em;color:#7A6540;}
+.tk-issue b{font-family:Futura,"Avenir Next",sans-serif;font-weight:400;letter-spacing:.1em;}
+
+/* ===========================================================
+   三個剪票口
+   =========================================================== */
+.gates{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:24px;}
+.gate{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+      background:var(--paper-lt);border:1.5px solid var(--blue);padding:19px 21px 17px;
+      transition:border-color var(--d-base) var(--ease-out),
+                 background-color var(--d-base) var(--ease-out),
+                 transform var(--d-base) var(--ease-out),
+                 box-shadow var(--d-base) var(--ease-out);}
+.gate:focus{outline:none;}
+
+.g-top{display:flex;align-items:center;justify-content:space-between;height:24px;}
+.g-lbl{font-size:11.5px;letter-spacing:.32em;color:var(--blue);}
+.g-chip{border:1px solid rgba(150,64,44,.55);padding:3px 10px;font-size:12px;letter-spacing:.2em;color:var(--red);
+        transition:opacity var(--d-fast) linear;}
+
+.g-main{display:flex;align-items:baseline;gap:16px;margin-top:16px;}
+.g-no{font-family:Futura,"Avenir Next",sans-serif;font-size:52px;line-height:.9;color:var(--red);letter-spacing:.02em;
+      transition:color var(--d-base) var(--ease-out);}
+.g-ttl{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+       font-size:30px;letter-spacing:.07em;color:var(--ink);}
+
+.g-desc{margin-top:14px;font-size:14.5px;line-height:1.6;letter-spacing:.02em;color:var(--ink-60);}
+
+/* 剪票欄：預留給「已剪」戳記的蓋章欄，同時消化多餘留白 */
+.g-field{position:relative;flex:1;margin-top:14px;
+         border:1px dashed rgba(150,64,44,.30);
+         display:flex;align-items:center;justify-content:center;}
+.g-field .fl{font-size:11.5px;letter-spacing:.34em;color:rgba(150,64,44,.58);text-indent:.34em;
+             transition:opacity var(--d-fast) linear;}
+
+.g-slot{margin-top:14px;height:0;border-top:1.5px dashed rgba(28,74,88,.45);
+        transition:border-color var(--d-base) var(--ease-out);}
+.g-foot{margin-top:12px;display:flex;align-items:baseline;justify-content:space-between;}
+.g-time{font-size:12.5px;letter-spacing:.14em;color:var(--ink-60);}
+.g-route{font-family:Futura,"Avenir Next",sans-serif;font-size:13px;letter-spacing:.08em;color:var(--blue-lt);}
+
+/* 剪票缺角（hover 才出現：材料被剪掉，露出票面底色） */
+.g-notch{position:absolute;left:calc(50% - 27px);top:-2px;width:54px;height:26px;z-index:2;
+         background:var(--ticket);border:1.5px solid var(--red);border-top:none;
+         border-radius:0 0 27px 27px;opacity:0;
+         transition:opacity var(--d-fast) linear;}
+
+/* 「已剪」戳記預覽 */
+.g-stamp{position:absolute;left:50%;top:50%;z-index:3;margin:-34px 0 0 -76px;
+         width:152px;height:68px;border:3px solid var(--red);background:rgba(250,244,227,.5);
+         display:flex;align-items:center;justify-content:center;
+         font-family:"Libian TC","Baoli TC","Kaiti TC",serif;font-size:30px;letter-spacing:.22em;
+         color:var(--red);text-indent:.22em;
+         opacity:0;transform:rotate(-9deg) scale(1.3);
+         transition:opacity var(--d-fast) linear, transform var(--d-slow) var(--ease-stamp);}
+.g-stamp::after{content:"";position:absolute;inset:5px;border:1px solid var(--red);opacity:.8;}
+
+/* --- hover／focus／鍵盤選中：共用同一組狀態 --- */
+.gate:hover,.gate:focus-visible,.gate.is-cut{
+  border-color:var(--red);background:#FAF4E3;transform:translateY(-3px);
+  box-shadow:0 6px 0 -2px rgba(90,66,30,.16);}
+.gate:hover .g-chip,.gate:focus-visible .g-chip,.gate.is-cut .g-chip{opacity:0;}
+.gate:hover .g-notch,.gate:focus-visible .g-notch,.gate.is-cut .g-notch{opacity:1;}
+.gate:hover .g-slot,.gate:focus-visible .g-slot,.gate.is-cut .g-slot{border-top-color:var(--red);}
+.gate:hover .g-field,.gate:focus-visible .g-field,.gate.is-cut .g-field{border-color:rgba(150,64,44,.5);}
+.gate:hover .fl,.gate:focus-visible .fl,.gate.is-cut .fl{opacity:0;}
+.gate:hover .g-stamp,.gate:focus-visible .g-stamp,.gate.is-cut .g-stamp{opacity:1;transform:rotate(-9deg) scale(1);}
+.gate.is-cut{background:#F6EED9;}
+
+/* ===========================================================
+   狀態列：鍵盤提示 ／ 常駐聲明
+   =========================================================== */
+.statusbar{position:absolute;left:var(--M);right:var(--M);top:872px;z-index:4;
+     display:flex;align-items:center;justify-content:space-between;}
+.keys{display:flex;align-items:center;gap:30px;}
+.keys .grp{display:flex;align-items:center;gap:9px;}
+.keys .t{font-size:15px;letter-spacing:.1em;color:var(--ink-60);}
+kbd{font-family:Futura,"Avenir Next",sans-serif;font-size:15px;line-height:1;letter-spacing:.04em;
+    min-width:32px;padding:7px 9px;text-align:center;color:var(--blue);
+    border:1px solid var(--rule-d);border-bottom-width:2px;background:var(--paper-lt);}
+.keys .div{width:1px;height:20px;background:var(--rule-d);}
+
+.standing{display:inline-flex;align-items:center;gap:14px;
+          border:1.5px solid var(--red);background:rgba(244,236,213,.9);padding:10px 22px;}
+.standing i{font-style:normal;display:block;width:7px;height:7px;background:var(--red);flex:none;}
+.standing span{font-size:16px;letter-spacing:.2em;color:var(--red);}
+
+/* ---- 視窗適配外框（設計稿為固定 1920×1080，此處等比置中縮放）---- */
+.fit-wrap{position:fixed;left:0;top:0;right:0;bottom:0;background:var(--shell-bg);}
+.fit-stage{background:var(--paper);box-shadow:0 0 0 1px rgba(220,198,148,.20),0 18px 60px rgba(0,0,0,.5);}
+</style>
+</head>
+<body class="shell-reset" data-mode="entry" data-root="">
+
+<div class="fit-wrap" id="fitWrap">
+  <div class="fit-stage" id="fitStage">
+<div class="stage">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選互動展示站</div>
+    <div class="num">入 口 頁 ・ 卡 拉 雞 腿 堡</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="lead">
+    <div class="kicker">
+      <span class="big num">00 / ENTRY</span>
+      <span class="sep"></span>
+      <span class="lbl">台灣鐵道觀光手遊劇本設計大賽・決選提案</span>
+    </div>
+    <h1>島犬神隊友<span class="dot">・</span>決選互動展示</h1>
+    <div class="team">
+      <span class="k">隊 名</span><span class="v">卡拉雞腿堡</span>
+      <span class="vr"></span>
+      <span class="k">組 別</span><span class="v">學生組</span>
+    </div>
+    <p class="tagline">一張票、三個剪票口——<em>剪哪一口</em>，決定你怎麼讀這份提案。</p>
+  </div>
+
+  <!-- ============ 決選展示車票 ============ -->
+  <div class="tk-wrap">
+    <div class="cut-note">請 沿 齒 線 撕 開</div>
+
+    <div class="ticket">
+      <div class="fibre"></div>
+
+      <div class="stub">
+        <span class="vt">決 選 展 示 券</span>
+        <span class="bt"><span class="no num">0301</span><span class="nk">票　號</span></span>
+      </div>
+      <div class="perf"></div>
+
+      <div class="tk-main">
+        <div class="tk-head">
+          <div class="l"><i></i><span class="t">請 由 下 列 三 口 擇 一 剪 票</span></div>
+          <div class="r">
+            <span class="tk-chip">限 決 選 當 日 有 效</span>
+            <span class="tk-issue">票號　<b>▁▁▁▁</b>　發行　<b>▁▁</b></span>
+          </div>
+        </div>
+
+        <div class="gates">
+
+          <a class="gate" href="#/deck/01" data-key="1" aria-label="剪票口 1：簡報模式">
+            <span class="g-top"><span class="g-lbl">剪 票 口</span><span class="g-chip">未 剪</span></span>
+            <span class="g-main"><span class="g-no">1</span><span class="g-ttl">簡報模式</span></span>
+            <span class="g-desc">23 頁原版簡報直接翻，附目錄與講者備忘</span>
+            <span class="g-field"><span class="fl">剪 票 欄</span>
+              <span class="g-stamp" aria-hidden="true">已剪</span></span>
+            <span class="g-slot"></span>
+            <span class="g-foot"><span class="g-time">建議停留 8 分</span><span class="g-route">#/deck</span></span>
+            <span class="g-notch" aria-hidden="true"></span>
+          </a>
+
+          <a class="gate" href="#/sim/route" data-key="2" aria-label="剪票口 2：情境模擬">
+            <span class="g-top"><span class="g-lbl">剪 票 口</span><span class="g-chip">未 剪</span></span>
+            <span class="g-main"><span class="g-no">2</span><span class="g-ttl">情境模擬</span></span>
+            <span class="g-desc">三支手機原型可操作，走完一次到站核銷</span>
+            <span class="g-field"><span class="fl">剪 票 欄</span>
+              <span class="g-stamp" aria-hidden="true">已剪</span></span>
+            <span class="g-slot"></span>
+            <span class="g-foot"><span class="g-time">建議停留 3 分</span><span class="g-route">#/sim</span></span>
+            <span class="g-notch" aria-hidden="true"></span>
+          </a>
+
+          <a class="gate" href="#/scenario/00" data-key="3" aria-label="剪票口 3：三站戲劇場">
+            <span class="g-top"><span class="g-lbl">剪 票 口</span><span class="g-chip">未 剪</span></span>
+            <span class="g-main"><span class="g-no">3</span><span class="g-ttl">三站戲劇場</span></span>
+            <span class="g-desc">四節台詞逐行浮現，可翻面對照漏斗事件</span>
+            <span class="g-field"><span class="fl">剪 票 欄</span>
+              <span class="g-stamp" aria-hidden="true">已剪</span></span>
+            <span class="g-slot"></span>
+            <span class="g-foot"><span class="g-time">建議停留 5 分</span><span class="g-route">#/scenario</span></span>
+            <span class="g-notch" aria-hidden="true"></span>
+          </a>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 狀態列 ============ -->
+  <div class="statusbar">
+    <div class="keys">
+      <span class="grp"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span class="t">選擇剪票口</span></span>
+      <span class="div"></span>
+      <span class="grp"><kbd>F</kbd><span class="t">全螢幕</span></span>
+      <span class="div"></span>
+      <span class="grp"><kbd>Esc</kbd><span class="t">回入口</span></span>
+    </div>
+    <div class="standing"><i></i><span>設 計 示 意 ・ 非 實 績</span></div>
+  </div>
+
+  <div class="foot">
+    <span class="tag">入 口 頁</span>
+    <div class="rt">
+      <span class="f">島犬神隊友・決選互動展示站　index.html</span>
+      <span class="pg num">00</span>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+  </div>
+</div>
+
+<script src="shared/engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* 設計稿內嵌的 40 行 JS 與 engine.js 合併去重：
+     － reduced-motion 偵測、全螢幕、Esc 回上一層 → 一律由 engine.js 提供
+     － 本檔只保留設計稿獨有的「剪票」動作：加 .is-cut 播完剪票動效再寫入路由 */
+
+  var stage = document.getElementById('fitStage');
+  Site.mountStage(document.getElementById('fitWrap'), stage);
+
+  var gates = Array.prototype.slice.call(document.querySelectorAll('.gate'));
+  var punching = false;
+
+  /* 剪票口 → 路由對照，逐字取自設計稿各 .gate 的 href */
+  function routeOf(gate) {
+    var raw = gate.getAttribute('href').replace(/^#\//, '').split('/');
+    return { mode: raw[0], arg: raw.slice(1).join('/') };
+  }
+
+  function punch(gate) {
+    if (!gate || punching) { return; }
+    punching = true;
+    gates.forEach(function (g) { g.classList.remove('is-cut'); });
+    gate.classList.add('is-cut');
+    var r = routeOf(gate);
+    /* 動效規格 §5：確認後 260ms 才寫入 hash，讓剪票動作播完再換頁；
+       reduced-motion 時 Site.after 會同步執行，立即跳轉不等待。 */
+    Site.after(260, function () { Site.go(r.mode, r.arg); });
+  }
+
+  gates.forEach(function (g) {
+    g.addEventListener('click', function (e) { e.preventDefault(); punch(g); });
+  });
+
+  /* 1／2／3 走「剪票確認」流程，因此攔在模式處理器（先於 engine 的全域切換） */
+  Site.onKey(function (ev) {
+    var k = ev.key;
+    if (k === '1' || k === '2' || k === '3') {
+      punch(gates[parseInt(k, 10) - 1]);
+      return true;
+    }
+    if (k === 'Escape') {
+      gates.forEach(function (g) { g.classList.remove('is-cut'); });
+      punching = false;
+      Site.clearReturn();
+      return true;
+    }
+    return false;
+  });
+
+  Site.init({ mode: 'entry', root: document.body.getAttribute('data-root') });
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>島犬神隊友・決選展示站｜簡報模式</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+/* ============================================================
+   簡報模式外殼樣式
+   本檔只描述「外殼」：舞台縮放、進度帶、目錄浮層、備忘側欄、浮動鍵。
+   iframe 內的 23 頁簡報保有原本的內嵌樣式，一律不干涉。
+   ============================================================ */
+
+html,body{width:100%;height:100%;overflow:hidden;background:var(--shell-bg);}
+body{font-family:var(--font-sans);color:var(--shell-text);
+     -webkit-font-smoothing:antialiased;}
+
+/* ---------- 骨架 ---------- */
+.deck{display:flex;width:100%;height:100%;}
+.main{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;}
+
+/* ---------- 舞台：1920×1080 等比置中縮放（.fit-wrap／.fit-stage 定義於 tokens.css）---------- */
+.fit-wrap{flex:1 1 auto;min-height:0;
+          visibility:visible;transition:visibility 0s linear 0s;}
+/* 目錄浮層開啟時整個收起舞台。
+   iframe 在部分瀏覽器／軟體合成模式下會自成合成層而蓋過 position:fixed 浮層，
+   單靠 z-index 不保險；等浮層淡入完成（180ms）後再隱藏，關閉時立即復原。 */
+.deck.toc-open .fit-wrap{visibility:hidden;transition:visibility 0s linear var(--d-base);}
+.fit-stage{background:var(--paper);
+           box-shadow:0 0 0 1px rgba(220,198,148,.22), 0 18px 60px rgba(0,0,0,.55);}
+
+/* 翻頁：240ms 淡入＋8px 位移。往前翻由下入、往回翻由上入（動效規格 §1-1）。
+   出頁與入頁不交疊，避免兩張 1920×1080 同時合成。 */
+.page{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;display:block;
+      background:var(--paper);pointer-events:none;contain:layout paint;
+      opacity:0;visibility:hidden;transform:translateY(var(--enter,8px));
+      transition:opacity var(--d-slow) var(--ease-out),
+                 transform var(--d-slow) var(--ease-out),
+                 visibility 0s linear var(--d-slow);}
+.page.is-active{opacity:1;visibility:visible;transform:translateY(0);
+      transition:opacity var(--d-slow) var(--ease-out),
+                 transform var(--d-slow) var(--ease-out),
+                 visibility 0s linear 0s;}
+/* 連打保護：翻頁期間吃掉指標事件，240ms 後解除 */
+.deck.is-turning .shield,
+.deck.is-turning .progress{pointer-events:none;}
+
+/* 透明擋板：讓焦點不落進 iframe，鍵盤才不會失效；點擊＝下一頁 */
+.shield{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:5;
+        background:transparent;cursor:pointer;}
+
+/* ---------- 底部列 ---------- */
+.bottombar{flex:0 0 auto;display:flex;align-items:center;gap:18px;
+           height:72px;padding:0 22px;background:var(--shell-chrome);
+           border-top:1px solid var(--shell-line);}
+
+.barleft{flex:0 0 132px;display:flex;flex-direction:column;justify-content:center;gap:3px;}
+.barleft .cnt{font-family:var(--font-num);font-size:20px;letter-spacing:.06em;color:var(--ticket);}
+.barleft .cnt s{text-decoration:none;font-size:13px;color:var(--shell-text-dim);}
+.barleft .ttl{font-size:11.5px;letter-spacing:.08em;color:var(--shell-text-dim);
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.barleft .buf{font-family:var(--font-num);font-size:12px;letter-spacing:.22em;color:var(--red-lt);}
+
+/* ---------- 硬票進度帶：23 格 ---------- */
+.progress{flex:1 1 auto;display:flex;gap:2px;min-width:0;align-items:stretch;height:40px;}
+.cell{position:relative;flex:1 1 0;min-width:0;
+      background:var(--ticket-lt);border:1px solid var(--rule);
+      display:flex;align-items:center;justify-content:center;
+      font-family:var(--font-num);font-size:12px;letter-spacing:.03em;color:var(--ink-60);
+      cursor:pointer;padding:0;
+      transition:background var(--d-base) var(--ease-out),
+                 color var(--d-base) var(--ease-out),
+                 border-color var(--d-base) var(--ease-out);}
+.cell:hover{border-color:var(--blue-lt);color:var(--blue);background:#fff;}
+.cell.is-past{background:var(--ticket);color:var(--ink-40);}
+.cell.is-appendix{margin-left:14px;}
+.cell.is-appendix::before{content:"";position:absolute;left:-8px;top:2px;bottom:2px;
+                          width:1px;border-left:1px dashed var(--shell-line);}
+/* 當前格：票口剪過的缺口 */
+.cell.is-cut{background:var(--ticket);color:var(--red);font-size:13px;
+             border-color:var(--red);
+             clip-path:polygon(0 0, 37% 0, 50% 32%, 63% 0, 100% 0, 100% 100%, 0 100%);}
+.cell.is-cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--red);}
+
+/* ---------- 跨模式浮動鍵（固定車道，不覆蓋頁面內容）---------- */
+.barright{flex:0 0 168px;display:flex;justify-content:flex-end;align-items:center;}
+.crosskey{display:none;align-items:center;gap:9px;
+          border:1px solid var(--ticket);background:transparent;
+          padding:8px 14px;cursor:pointer;font-family:var(--font-sans);
+          font-size:12.5px;letter-spacing:.16em;color:var(--ticket);
+          transition:background var(--d-base) var(--ease-out),color var(--d-base) var(--ease-out);}
+.crosskey.is-on{display:inline-flex;}
+.crosskey:hover{background:var(--ticket);color:#231F17;}
+.crosskey i{font-style:normal;width:5px;height:5px;background:var(--red);display:block;flex:none;}
+
+/* ---------- 目錄浮層 ---------- */
+.toc{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;
+     background:#16120E;   /* ＝ rgba(25,23,19,.42) 疊在 --shell-bg 之上的等值實色 */
+     display:flex;flex-direction:column;
+     opacity:0;visibility:hidden;
+     transition:opacity var(--d-base) var(--ease-out), visibility 0s linear var(--d-base);}
+.toc.is-open{opacity:1;visibility:visible;transition:opacity var(--d-base) var(--ease-out), visibility 0s linear 0s;}
+.toc .hd{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;
+         padding:26px 34px 14px;border-bottom:1px solid var(--shell-line);}
+.toc .hd h2{font-size:19px;font-weight:400;letter-spacing:.26em;color:var(--ticket);}
+.toc .hd .hint{font-size:12px;letter-spacing:.1em;color:var(--shell-text-dim);}
+.toc .bd{flex:1 1 auto;overflow-y:auto;padding:22px 34px 40px;}
+.chap{margin-bottom:20px;max-width:1240px;}
+.chap .ch{display:flex;align-items:baseline;gap:14px;margin-bottom:12px;
+          border-bottom:1px solid rgba(220,198,148,.16);padding-bottom:7px;}
+.chap .ch b{font-size:14.5px;font-weight:400;letter-spacing:.16em;color:var(--ticket);}
+.chap .ch s{text-decoration:none;font-family:var(--font-num);font-size:11.5px;
+            letter-spacing:.14em;color:var(--shell-text-dim);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;}
+.thumb{display:block;padding:0;border:1px solid rgba(220,198,148,.22);background:transparent;
+       cursor:pointer;text-align:left;font-family:var(--font-sans);
+       transition:border-color var(--d-base) var(--ease-out),background var(--d-base) var(--ease-out);}
+.thumb:hover{border-color:var(--ticket);background:rgba(220,198,148,.08);}
+.thumb.is-current{border-color:var(--red);background:rgba(150,64,44,.16);}
+.thumb img{display:block;width:100%;height:auto;}
+.thumb .cap{display:flex;align-items:flex-start;gap:7px;padding:7px 9px 8px;min-height:40px;}
+.thumb .cap b{font-family:var(--font-num);font-size:11.5px;font-weight:400;
+              letter-spacing:.08em;color:var(--red-lt);flex:none;}
+.thumb .cap span{font-size:11.5px;line-height:1.35;letter-spacing:.02em;color:var(--shell-text-dim);}
+.thumb.is-current .cap span{color:var(--shell-text);}
+
+/* ---------- 講者備忘側欄 ---------- */
+.notes{flex:0 0 0;width:0;overflow:hidden;
+       background:var(--shell-chrome);
+       border-left:1px solid var(--shell-line);
+       transition:flex-basis var(--d-slow) var(--ease-out), width var(--d-slow) var(--ease-out);}
+.deck.notes-open .notes{flex:0 0 26vw;width:26vw;}
+/* §1-2：側欄內容 translateX(24px)→0 併 opacity，180ms */
+.notes .inner{width:26vw;height:100%;display:flex;flex-direction:column;padding:26px 26px 24px;
+              opacity:0;transform:translateX(24px);
+              transition:opacity var(--d-base) var(--ease-out),transform var(--d-base) var(--ease-out);}
+.deck.notes-open .notes .inner{opacity:1;transform:translateX(0);}
+.notes .nhd{flex:0 0 auto;border-bottom:1px solid var(--shell-line);padding-bottom:12px;margin-bottom:16px;}
+.notes .nhd .k{display:block;font-size:11.5px;letter-spacing:.30em;color:var(--shell-text-dim);margin-bottom:9px;}
+.notes .nhd .id{font-family:var(--font-num);font-size:22px;letter-spacing:.08em;color:var(--red-lt);}
+.notes .nhd .ttl{display:block;margin-top:6px;font-size:16px;line-height:1.45;letter-spacing:.03em;color:var(--ticket);}
+.notes .ntx{flex:1 1 auto;overflow-y:auto;font-size:17px;line-height:1.92;
+            letter-spacing:.035em;color:var(--shell-text);white-space:pre-wrap;}
+.notes .nft{flex:0 0 auto;margin-top:16px;padding-top:12px;border-top:1px solid var(--shell-line);
+            font-size:11.5px;letter-spacing:.08em;color:var(--shell-text-dim);}
+
+/* ---------- 捲軸 ---------- */
+.toc .bd::-webkit-scrollbar,.notes .ntx::-webkit-scrollbar{width:8px;}
+.toc .bd::-webkit-scrollbar-thumb,.notes .ntx::-webkit-scrollbar-thumb{background:rgba(220,198,148,.26);}
+.toc .bd::-webkit-scrollbar-track,.notes .ntx::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body class="shell-reset" data-mode="deck" data-root="../">
+
+<div class="deck" id="deck">
+  <div class="main">
+
+    <div class="fit-wrap" id="stagewrap">
+      <div class="fit-stage" id="stage">
+        <!-- 23 個 iframe 由 JS 建立；當前頁 ±1 預載，其餘 lazy -->
+        <div class="shield" id="shield" title="點擊：下一頁"></div>
+      </div>
+    </div>
+
+    <div class="bottombar">
+      <div class="barleft">
+        <span class="cnt"><b id="cntNow">01</b><s> / 23</s></span>
+        <span class="ttl" id="cntTitle">封面</span>
+        <span class="buf" id="digitBuf"></span>
+      </div>
+
+      <!-- 硬票進度帶：23 格，當前格「已剪」 -->
+      <div class="progress" id="progress"></div>
+
+      <div class="barright">
+        <button type="button" class="crosskey" id="crossKey"><i></i><span id="crossLabel"></span></button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 講者備忘側欄（N） -->
+  <aside class="notes" id="notesPane" aria-hidden="true">
+    <div class="inner">
+      <div class="nhd">
+        <span class="k">講 者 備 忘</span>
+        <span class="id" id="noteId">P1</span>
+        <span class="ttl" id="noteTitle">封面</span>
+      </div>
+      <div class="ntx" id="noteText"></div>
+      <div class="nft">逐字取自《島犬神隊友_逐頁講稿_v4草稿》　N 鍵開關</div>
+    </div>
+  </aside>
+</div>
+
+<!-- 目錄浮層（T） -->
+<div class="toc" id="toc" aria-hidden="true">
+  <div class="hd">
+    <h2>目 錄 總 覽</h2>
+    <span class="hint">點縮圖跳頁　T／Esc 關閉</span>
+  </div>
+  <div class="bd" id="tocBody"></div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script src="../notes/notes-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var PAGES = Site.DECK_PAGES;            /* 23 筆：index/id/slug/label/file/thumb */
+  var NOTES = window.DECK_NOTES || [];    /* 23 筆講稿 */
+
+  /* 章節分組（依講稿標題的敘事段落切分） */
+  var CHAPTERS = [
+    { name: '開場',           from: 1,  to: 2  },
+    { name: '解法・故事',     from: 3,  to: 5  },
+    { name: '劇本・O2O',      from: 6,  to: 7  },
+    { name: '實地體驗・樣章', from: 8,  to: 10 },
+    { name: '成效',           from: 11, to: 12 },
+    { name: '商業・擴張',     from: 13, to: 15 },
+    { name: '治理・終點',     from: 16, to: 18 },
+    { name: '附錄・介面與版型', from: 19, to: 23 }
+  ];
+
+  /* 跨模式出口：P6/P7 進劇場、附A1–A3 進模擬 */
+  var CROSS = {
+    6:  { label: '進 入 劇 場', mode: 'scenario', arg: '00' },
+    7:  { label: '進 入 劇 場', mode: 'scenario', arg: '00' },
+    19: { label: '進 入 模 擬', mode: 'sim', arg: 'route' },
+    20: { label: '進 入 模 擬', mode: 'sim', arg: 'route' },
+    21: { label: '進 入 模 擬', mode: 'sim', arg: 'route' }
+  };
+
+  var el = {
+    deck:      document.getElementById('deck'),
+    stagewrap: document.getElementById('stagewrap'),
+    stage:     document.getElementById('stage'),
+    shield:    document.getElementById('shield'),
+    progress:  document.getElementById('progress'),
+    cntNow:    document.getElementById('cntNow'),
+    cntTitle:  document.getElementById('cntTitle'),
+    digitBuf:  document.getElementById('digitBuf'),
+    crossKey:  document.getElementById('crossKey'),
+    crossLabel:document.getElementById('crossLabel'),
+    toc:       document.getElementById('toc'),
+    tocBody:   document.getElementById('tocBody'),
+    notesPane: document.getElementById('notesPane'),
+    noteId:    document.getElementById('noteId'),
+    noteTitle: document.getElementById('noteTitle'),
+    noteText:  document.getElementById('noteText')
+  };
+
+  var frames = [];      /* 23 個 iframe */
+  var cells  = [];      /* 23 個進度格 */
+  var thumbs = [];      /* 23 個目錄縮圖鈕 */
+  var current = 0;      /* 1–23，0 代表尚未初始化 */
+  var tocOpen = false;
+  var notesOpen = false;
+  var turnTimer = null;
+
+  /* ========================================================
+     建立 23 個 iframe（src 延後設定＝lazy）
+     ======================================================== */
+  function buildFrames() {
+    PAGES.forEach(function (p) {
+      var f = document.createElement('iframe');
+      f.className = 'page';
+      f.setAttribute('scrolling', 'no');
+      f.setAttribute('tabindex', '-1');
+      f.setAttribute('title', p.id + ' ' + noteOf(p.index).title);
+      /* 擋板必須留在最上層，故 iframe 一律插在擋板之前 */
+      el.stage.insertBefore(f, el.shield);
+      frames.push(f);
+    });
+  }
+
+  /* 依需求載入：僅在真正要顯示或預載時才給 src */
+  function ensureLoaded(i) {
+    if (i < 1 || i > PAGES.length) { return; }
+    var f = frames[i - 1];
+    if (f.getAttribute('src')) { return; }
+    f.setAttribute('src', 'pages/' + PAGES[i - 1].file);
+  }
+
+  /* ========================================================
+     進度帶
+     ======================================================== */
+  function buildProgress() {
+    PAGES.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cell' + (p.index >= 19 ? ' is-appendix' : '');
+      b.textContent = p.label;
+      b.title = p.id + '　' + noteOf(p.index).title;
+      b.addEventListener('click', function () { goPage(p.index); });
+      el.progress.appendChild(b);
+      cells.push(b);
+    });
+  }
+
+  function paintProgress() {
+    cells.forEach(function (c, k) {
+      var i = k + 1;
+      c.classList.toggle('is-cut', i === current);
+      c.classList.toggle('is-past', i < current);
+    });
+  }
+
+  /* ========================================================
+     講者備忘
+     ======================================================== */
+  function noteOf(i) {
+    return NOTES[i - 1] || { id: PAGES[i - 1].id, title: '', text: '' };
+  }
+
+  function paintNote() {
+    var n = noteOf(current);
+    el.noteId.textContent = n.id;
+    el.noteTitle.textContent = n.title;
+    el.noteText.textContent = n.text;
+  }
+
+  function toggleNotes(force) {
+    notesOpen = (typeof force === 'boolean') ? force : !notesOpen;
+    el.deck.classList.toggle('notes-open', notesOpen);
+    el.notesPane.setAttribute('aria-hidden', notesOpen ? 'false' : 'true');
+    /* 側欄改變舞台可用寬度，需重算縮放 */
+    fitStage();
+  }
+
+  /* ========================================================
+     目錄浮層
+     ======================================================== */
+  function buildToc() {
+    CHAPTERS.forEach(function (ch) {
+      var wrap = document.createElement('section');
+      wrap.className = 'chap';
+
+      var hd = document.createElement('div');
+      hd.className = 'ch';
+      var b = document.createElement('b');
+      b.textContent = ch.name;
+      var s = document.createElement('s');
+      s.textContent = PAGES[ch.from - 1].id + ' – ' + PAGES[ch.to - 1].id;
+      hd.appendChild(b);
+      hd.appendChild(s);
+      wrap.appendChild(hd);
+
+      var grid = document.createElement('div');
+      grid.className = 'grid';
+      for (var i = ch.from; i <= ch.to; i++) {
+        grid.appendChild(makeThumb(i));
+      }
+      wrap.appendChild(grid);
+      el.tocBody.appendChild(wrap);
+    });
+  }
+
+  function makeThumb(i) {
+    var p = PAGES[i - 1];
+    var n = noteOf(i);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb';
+
+    var img = document.createElement('img');
+    img.src = '../assets/thumbs/' + p.thumb;
+    img.alt = p.id + ' ' + n.title;
+    img.loading = 'lazy';
+    btn.appendChild(img);
+
+    var cap = document.createElement('div');
+    cap.className = 'cap';
+    var cb = document.createElement('b');
+    cb.textContent = p.id;
+    var cs = document.createElement('span');
+    cs.textContent = n.title;
+    cap.appendChild(cb);
+    cap.appendChild(cs);
+    btn.appendChild(cap);
+
+    btn.addEventListener('click', function () {
+      toggleToc(false);
+      goPage(i);
+    });
+    thumbs[i - 1] = btn;
+    return btn;
+  }
+
+  function paintToc() {
+    thumbs.forEach(function (t, k) {
+      if (t) { t.classList.toggle('is-current', k + 1 === current); }
+    });
+  }
+
+  function toggleToc(force) {
+    tocOpen = (typeof force === 'boolean') ? force : !tocOpen;
+    el.toc.classList.toggle('is-open', tocOpen);
+    el.deck.classList.toggle('toc-open', tocOpen);
+    el.toc.setAttribute('aria-hidden', tocOpen ? 'false' : 'true');
+    if (tocOpen) { paintToc(); }
+  }
+
+  /* ========================================================
+     跨模式浮動鍵
+     ======================================================== */
+  function paintCross() {
+    var c = CROSS[current];
+    if (c) {
+      el.crossLabel.textContent = c.label;
+      el.crossKey.classList.add('is-on');
+    } else {
+      el.crossKey.classList.remove('is-on');
+    }
+  }
+
+  el.crossKey.addEventListener('click', function () {
+    var c = CROSS[current];
+    if (!c) { return; }
+    /* 記下來源頁；sim／scenario 的「返回簡報」與 Esc 會用它回到原頁 */
+    Site.setReturn(PAGES[current - 1].slug);
+    Site.go(c.mode, c.arg);
+  });
+
+  /* ========================================================
+     舞台縮放：scale = min(可用寬/1920, 可用高/1080)
+     ======================================================== */
+  var fitStage = Site.mountStage(el.stagewrap, el.stage);
+
+  /* ========================================================
+     翻頁
+     ======================================================== */
+  function goPage(i, silent) {
+    i = Site.clamp(i, 1, PAGES.length);
+    if (i === current) { return; }
+
+    /* 往前翻＝新頁由下（+8px）入、往回翻＝由上（-8px）入（動效規格 §1-1） */
+    var dir = (current === 0 || i > current) ? 1 : -1;
+    var enter = (8 * dir) + 'px';
+    var leave = (-8 * dir) + 'px';
+
+    /* 連打保護：翻頁期間吃掉指標事件，240ms 後解除 */
+    el.deck.classList.add('is-turning');
+    if (turnTimer) { clearTimeout(turnTimer); }
+    turnTimer = Site.after(260, function () { el.deck.classList.remove('is-turning'); });
+
+    ensureLoaded(i);
+
+    if (current) {
+      var out = frames[current - 1];
+      out.style.setProperty('--enter', leave);
+      out.classList.remove('is-active');
+    }
+
+    var inn = frames[i - 1];
+    inn.style.setProperty('--enter', enter);
+    /* 先套用起始位移，下一幀再進場，確保 transition 觸發 */
+    void inn.offsetWidth;
+    inn.classList.add('is-active');
+
+    current = i;
+
+    /* 預載當前 ±1 */
+    ensureLoaded(i - 1);
+    ensureLoaded(i + 1);
+
+    var p = PAGES[i - 1];
+    el.cntNow.textContent = p.index < 10 ? ('0' + p.index) : String(p.index);
+    el.cntTitle.textContent = noteOf(i).title;
+
+    paintProgress();
+    paintNote();
+    paintCross();
+    if (tocOpen) { paintToc(); }
+
+    if (!silent) { Site.replaceArg(p.slug); }
+  }
+
+  function step(d) { goPage(current + d); }
+
+  /* ========================================================
+     數字直跳頁碼（簡報模式專屬綁定，優先於全域 1/2/3）
+     ======================================================== */
+  var digits = '';
+  var digitTimer = null;
+
+  function showDigits() {
+    el.digitBuf.textContent = digits ? ('→ ' + digits) : '';
+  }
+
+  function commitDigits() {
+    if (digitTimer) { clearTimeout(digitTimer); digitTimer = null; }
+    var n = parseInt(digits, 10);
+    digits = '';
+    showDigits();
+    if (n >= 1 && n <= PAGES.length) { goPage(n); }
+  }
+
+  function pushDigit(d) {
+    digits += d;
+    showDigits();
+    if (digitTimer) { clearTimeout(digitTimer); }
+    /* 兩位數即刻送出；一位數等 900ms（讓 1 與 12 都能輸入） */
+    if (digits.length >= 2) { commitDigits(); return; }
+    digitTimer = setTimeout(commitDigits, 900);
+  }
+
+  /* ========================================================
+     鍵盤（模式處理器：回傳 true＝已吃掉該鍵）
+     ======================================================== */
+  Site.onKey(function (ev) {
+    var k = ev.key;
+
+    /* 目錄開啟時吞下大部分按鍵，避免誤翻頁 */
+    if (tocOpen) {
+      if (k === 'Escape' || k === 't' || k === 'T') { toggleToc(false); return true; }
+      if (k === 'f' || k === 'F') { return false; }
+      return true;
+    }
+
+    if (k === 'ArrowRight' || k === ' ' || k === 'Spacebar' || k === 'PageDown') { step(1); return true; }
+    if (k === 'ArrowLeft' || k === 'PageUp') { step(-1); return true; }
+    if (k === 'Home') { goPage(1); return true; }
+    if (k === 'End') { goPage(PAGES.length); return true; }
+    if (k === 't' || k === 'T') { toggleToc(); return true; }
+    if (k === 'n' || k === 'N') { toggleNotes(); return true; }
+    if (k === 'Enter') { if (digits) { commitDigits(); return true; } return false; }
+    if (k >= '0' && k <= '9' && k.length === 1) { pushDigit(k); return true; }
+    if (k === 'Escape') {
+      if (notesOpen) { toggleNotes(false); return true; }
+      return false;   /* 交還全域：回入口 */
+    }
+    return false;
+  });
+
+  /* 點擊舞台＝下一頁（簡報遙控器行為） */
+  el.shield.addEventListener('click', function () { step(1); });
+
+  /* ========================================================
+     啟動
+     ======================================================== */
+  buildFrames();
+  buildProgress();
+  buildToc();
+  fitStage();
+
+  Site.init({
+    mode: 'deck',
+    root: document.body.getAttribute('data-root'),
+    defaultArg: '01',
+    onRoute: function (route) {
+      var p = Site.deckPageBySlug(route.arg) || PAGES[0];
+      if (p.index !== current) { goPage(p.index, true); }
+    }
+  });
+
+  /* Site.init 若因 hash 相同而未觸發回呼，補一次初始化 */
+  if (!current) { goPage(1, true); }
+}());
+</script>
+</body>
+</html>

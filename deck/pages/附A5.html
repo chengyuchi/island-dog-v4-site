@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>M5 社群貼文版型示意</title>
+<style>
+  :root{
+    --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+    --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+    --blue:#1C4A58; --blue-lt:#2E6B7B;
+    --red:#96402C; --red-lt:#B5644E;
+    --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+    --card:#FDFAF2; --line:#DED3B8;
+    --M:80px; --T:74px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:1920px;height:1080px;overflow:hidden;}
+  body{background:var(--paper);font-family:"PingFang TC","Heiti TC",sans-serif;
+       color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+  .head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+  .head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+  .head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+  .dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+  .ticks{position:relative;z-index:2;height:11px;
+    background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+  /* 左側說明 */
+  .lcol{position:absolute;left:80px;top:186px;width:830px;z-index:2;}
+  .kicker{display:flex;align-items:baseline;gap:16px;margin-bottom:18px;}
+  .kicker .big{font-family:Futura,"Avenir Next",sans-serif;font-size:22px;letter-spacing:.16em;color:var(--red);}
+  .kicker .lbl{font-size:13px;letter-spacing:.3em;color:var(--ink-60);}
+  h1{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+     font-size:44px;line-height:1.36;letter-spacing:.004em;font-weight:400;color:var(--ink);}
+  h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+  h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:var(--red);opacity:.92;}
+
+  .flag{position:absolute;right:80px;top:150px;z-index:3;font-size:14px;letter-spacing:.16em;color:var(--red);
+        border:1px solid var(--red);padding:7px 15px;background:var(--paper-lt);}
+
+  .notes{margin-top:40px;border-top:1.5px solid var(--blue);}
+  .nt{display:grid;grid-template-columns:44px 1fr;column-gap:20px;align-items:start;
+      padding:21px 2px;border-bottom:1px solid var(--rule);}
+  .badge{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);
+         display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+         font-family:Futura,"Avenir Next",sans-serif;font-size:15px;margin-top:2px;}
+  .badge.r{border-color:var(--red);color:var(--red);}
+  .nt .t{display:block;font-size:22px;letter-spacing:.02em;color:var(--ink-80);}
+  .nt .t b{font-weight:600;color:var(--blue);}
+  .nt .t b.r{color:var(--red);}
+  .nt .s{display:block;margin-top:9px;font-size:15.5px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  .honest{margin-top:30px;border:1.5px solid var(--red);background:var(--paper-lt);padding:19px 22px;}
+  .honest .k{font-size:12.5px;letter-spacing:.28em;color:var(--red);margin-bottom:11px;}
+  .honest .t{font-size:18px;line-height:1.62;letter-spacing:.02em;color:var(--ink-80);}
+  .honest .t b{color:var(--red);font-weight:600;}
+
+  .tagrule{margin-top:24px;display:flex;align-items:flex-start;gap:16px;
+           border-left:3px solid var(--blue);padding:2px 0 2px 16px;}
+  .tagrule .k{font-size:12.5px;letter-spacing:.24em;color:var(--blue);white-space:nowrap;padding-top:3px;}
+  .tagrule .t{font-size:15px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  /* 貼文卡 */
+  .posts{position:absolute;left:964px;top:186px;z-index:2;display:grid;
+         grid-template-columns:400px 400px;column-gap:56px;}
+  .pw{position:relative;}
+  .plabel{display:flex;align-items:baseline;gap:11px;margin-bottom:11px;}
+  .plabel .n{font-family:Futura,"Avenir Next",sans-serif;font-size:14px;letter-spacing:.1em;color:var(--red);}
+  .plabel .t{font-size:15px;letter-spacing:.1em;color:var(--blue);font-weight:600;}
+
+  .post{border:1px solid var(--line);background:var(--card);box-shadow:0 2px 5px rgba(70,52,22,.14);}
+  .phd{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line);}
+  .ava{width:34px;height:34px;border-radius:50%;background:rgba(120,104,72,.16);
+       border:1px dashed var(--rule-d);flex:none;}
+  .phd .who .a{display:flex;align-items:center;gap:8px;}
+  .phd .who .ph{display:inline-block;width:112px;height:11px;background:rgba(120,104,72,.16);
+                border:1px dashed var(--rule-d);}
+  .phd .who .lb{font-size:10px;letter-spacing:.14em;color:var(--ink-40);}
+  .phd .who .b{margin-top:5px;font-size:10.5px;letter-spacing:.12em;color:var(--ink-40);}
+
+  .pimg{position:relative;width:400px;height:400px;overflow:hidden;background:#cfc3a6;}
+  .pimg img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pimg .cred{position:absolute;right:0;bottom:0;font-size:13px;letter-spacing:.14em;
+              color:rgba(247,242,230,.92);background:rgba(20,16,10,.64);padding:4px 9px;}
+  .badgeSt{position:absolute;right:16px;bottom:54px;width:92px;height:92px;border-radius:50%;
+           border:2px solid var(--red);background:rgba(247,242,230,.76);transform:rotate(-9deg);
+           display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .badgeSt::after{content:"";position:absolute;inset:5px;border:1px solid var(--red);border-radius:50%;opacity:.76;}
+  .badgeSt .a{font-size:9px;letter-spacing:.2em;color:var(--red);}
+  .badgeSt .b{font-family:"Libian TC","Baoli TC","Kaiti TC",serif;font-size:24px;letter-spacing:.1em;
+              color:var(--red);line-height:1.1;margin:3px 0 2px;}
+  .badgeSt .c{font-size:8.5px;letter-spacing:.16em;color:var(--red);}
+
+  .cells{position:absolute;left:14px;bottom:14px;display:grid;grid-template-columns:repeat(10,1fr);
+         gap:3px;width:238px;background:rgba(20,16,10,.52);padding:7px;}
+  .cl{height:13px;}
+  .cl.on{background:#6FA3BC;}
+  .cl.off{border:1.5px dashed #D98E76;}
+
+  .pbody{padding:14px;}
+  .pbody .line1{font-size:16px;line-height:1.56;letter-spacing:.02em;color:var(--ink-80);}
+  .pbody .ph2{margin-top:9px;display:flex;flex-direction:column;gap:6px;}
+  .pbody .ph2 i{display:block;height:11px;background:rgba(120,104,72,.16);border:1px dashed var(--rule-d);}
+  .pbody .ph2 i:nth-child(2){width:72%;}
+  .pbody .note{margin-top:9px;font-size:11px;letter-spacing:.06em;color:var(--ink-40);}
+  .tags{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;}
+  .tags span{font-size:13px;letter-spacing:.02em;color:var(--blue);}
+  .tags span.opt{color:var(--ink-40);}
+
+  .pact{display:flex;align-items:center;gap:24px;padding:11px 14px;border-top:1px solid var(--line);}
+  .act{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.08em;color:var(--ink-60);}
+  .act .g{width:13px;height:13px;flex:none;border:1.5px solid var(--ink-40);}
+  .act .g.c{border-radius:50%;}
+  .act .g.t{width:0;height:0;border:none;border-left:11px solid var(--ink-40);
+            border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;}
+  .act .v{font-family:Futura,"Avenir Next",sans-serif;font-size:13px;color:var(--red);letter-spacing:.06em;}
+
+  /* 固定標示 + 附錄頁腳（全簿頁腳規格：藍色上框線、左 tag 右頁碼） */
+  .foot{position:absolute;left:var(--M);right:var(--M);bottom:52px;z-index:9;
+        display:flex;align-items:flex-end;justify-content:space-between;
+        border-top:1.5px solid var(--blue);padding-top:14px;}
+  .foot .tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;
+             padding:7px 20px 7px 24px;}
+  .foot .fr{display:flex;align-items:center;gap:18px;}
+  .foot .pg{font-family:Futura,"Avenir Next",sans-serif;font-size:32px;line-height:1;
+            color:var(--blue);letter-spacing:.04em;}
+  .foot .pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+  .stampnote{font-size:15px;letter-spacing:.16em;
+             color:var(--red);border:1px solid var(--red);padding:7px 16px;background:var(--paper-lt);}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選簡報　附錄</div>
+    <div class="num">分 享 與 再 進 場 ・ 第 六 步</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="flag">版 型 示 意 ・ 非 實 際 貼 文</div>
+
+  <div class="lcol">
+    <div class="kicker">
+      <span class="big">MOCKUP 05</span>
+      <span class="lbl">社 群 貼 文 版 型 ・ A ／ B</span>
+    </div>
+
+    <h1>分享是玩法的第六步，<span class="hl">不是行銷素材</span>。</h1>
+
+    <div class="notes">
+      <div class="nt">
+        <span class="badge">01</span>
+        <span>
+          <span class="t"><b>三個正式計分標籤固定出現</b></span>
+          <span class="s">#TRTA神隊友、#台灣鐵道觀光、#鐵道手遊大賽為計分標籤，任何版型不得省略；#島犬神隊友為選用作品標籤。標籤列位置固定於文案下方，不混入內文。</span>
+        </span>
+      </div>
+      <div class="nt">
+        <span class="badge">02</span>
+        <span>
+          <span class="t"><b>圖片一律標「概念示意」</b></span>
+          <span class="s">現階段素材為 AI 概念插畫，右下角固定標示，不以示意冒充實拍或現場實績。實拍替換後標示改為來源說明。</span>
+        </span>
+      </div>
+      <div class="nt">
+        <span class="badge r">03</span>
+        <span>
+          <span class="t"><b class="r">互動數欄位一律留白</b></span>
+          <span class="s">截至送件日未執行社群發布、無互動實績。版型保留互動列是為了說明計分設計，欄位以「—」呈現，不得填入任何數字。</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="honest">
+      <div class="k">誠 實 聲 明</div>
+      <div class="t">截至送件日<b>未執行社群發布，無互動實績</b>——不以示意冒充。分享機制作為產品設計（六步閉環第 6 步）持續有效，並於 MVP 階段隨遊戲上線執行。</div>
+    </div>
+
+    <div class="tagrule">
+      <span class="k">口 徑 說 明</span>
+      <span class="t">本圖為貼文排版模板，非實際發布內容；帳號名、時間與互動數皆以佔位呈現。站名採世界觀名稱「島犬站」，真實站名於選線定案後替換。本頁為版型設計，對應簡報 P16 留白實績卡——實績欄仍為空。</span>
+    </div>
+  </div>
+
+  <!-- 兩個版型 -->
+  <div class="posts">
+
+    <!-- 版型 A -->
+    <div class="pw">
+      <div class="plabel"><span class="n">A</span><span class="t">現場核銷版型</span></div>
+      <div class="post">
+        <div class="phd">
+          <span class="ava"></span>
+          <span class="who">
+            <span class="a"><span class="ph"></span><span class="lb">帳 號 名 佔 位</span></span>
+            <span class="b">島犬站　·　＿＿＿＿</span>
+          </span>
+        </div>
+        <div class="pimg">
+          <img src="../../assets/ghibli-seaview.jpg" alt="車窗海景">
+          <div class="badgeSt">
+            <span class="a">島 犬 站</span>
+            <span class="b">到　着</span>
+            <span class="c">現 場 核 銷</span>
+          </div>
+          <div class="cred">概念示意</div>
+        </div>
+        <div class="pbody">
+          <div class="line1">最後兩成，只能在真實鐵道補上。</div>
+          <div class="ph2"><i></i><i></i></div>
+          <div class="note">＊文案由內容組依路線撰寫，不得聲稱未經驗證之成效</div>
+        </div>
+        <div class="tags">
+          <span>#TRTA神隊友</span><span>#台灣鐵道觀光</span><span>#鐵道手遊大賽</span><span class="opt">#島犬神隊友</span>
+        </div>
+        <div class="pact">
+          <span class="act"><span class="g c"></span>讚<span class="v">—</span></span>
+          <span class="act"><span class="g"></span>留言<span class="v">—</span></span>
+          <span class="act"><span class="g t"></span>分享<span class="v">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 版型 B -->
+    <div class="pw">
+      <div class="plabel"><span class="n">B</span><span class="t">圖鑑進度版型</span></div>
+      <div class="post">
+        <div class="phd">
+          <span class="ava"></span>
+          <span class="who">
+            <span class="a"><span class="ph"></span><span class="lb">帳 號 名 佔 位</span></span>
+            <span class="b">記憶線　·　＿＿＿＿</span>
+          </span>
+        </div>
+        <div class="pimg">
+          <img src="../../assets/ghibli-entrance.jpg" alt="玄關出發">
+          <div class="cells">
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl off"></span><span class="cl off"></span>
+          </div>
+          <div class="cred">概念示意</div>
+        </div>
+        <div class="pbody">
+          <div class="line1">日常拼到八成，缺口就是出門的理由。</div>
+          <div class="ph2"><i></i><i></i></div>
+          <div class="note">＊文案由內容組依路線撰寫，不得聲稱未經驗證之成效</div>
+        </div>
+        <div class="tags">
+          <span>#TRTA神隊友</span><span>#台灣鐵道觀光</span><span>#鐵道手遊大賽</span><span class="opt">#島犬神隊友</span>
+        </div>
+        <div class="pact">
+          <span class="act"><span class="g c"></span>讚<span class="v">—</span></span>
+          <span class="act"><span class="g"></span>留言<span class="v">—</span></span>
+          <span class="act"><span class="g t"></span>分享<span class="v">—</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <div class="tag">附　錄</div>
+    <div class="fr">
+      <span class="stampnote">設 計 示 意 ・ 非 實 績</span>
+      <span class="pg">A5<s>／A5</s></span>
+    </div>
+  </div>
+  <div class="grain"></div>
+</div>
+</body>
+</html>

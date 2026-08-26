@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>M3 圖鑑頁</title>
+<style>
+  :root{
+    --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+    --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+    --blue:#1C4A58; --blue-lt:#2E6B7B;
+    --red:#96402C; --red-lt:#B5644E;
+    --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+    --app-bg:#F7F2E6; --app-card:#FDFAF2; --app-ink:#1E1A14; --app-ink60:#6A6153;
+    --app-line:#DED3B8;
+    --M:80px; --T:74px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:1920px;height:1080px;overflow:hidden;}
+  body{background:var(--paper);font-family:"PingFang TC","Heiti TC",sans-serif;
+       color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+  .head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+  .head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+  .head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+  .dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+  .ticks{position:relative;z-index:2;height:11px;
+    background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+  /* 固定標示 + 附錄頁腳（全簿頁腳規格：藍色上框線、左 tag 右頁碼） */
+  .foot{position:absolute;left:var(--M);right:var(--M);bottom:52px;z-index:9;
+        display:flex;align-items:flex-end;justify-content:space-between;
+        border-top:1.5px solid var(--blue);padding-top:14px;}
+  .foot .tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;
+             padding:7px 20px 7px 24px;}
+  .foot .fr{display:flex;align-items:center;gap:18px;}
+  .foot .pg{font-family:Futura,"Avenir Next",sans-serif;font-size:32px;line-height:1;
+            color:var(--blue);letter-spacing:.04em;}
+  .foot .pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+  .stampnote{font-size:15px;letter-spacing:.16em;
+             color:var(--red);border:1px solid var(--red);padding:7px 16px;background:var(--paper-lt);}
+
+  .lcol{position:absolute;left:80px;top:186px;width:1006px;z-index:2;}
+  .kicker{display:flex;align-items:baseline;gap:16px;margin-bottom:20px;}
+  .kicker .big{font-family:Futura,"Avenir Next",sans-serif;font-size:22px;letter-spacing:.16em;color:var(--red);}
+  .kicker .lbl{font-size:13px;letter-spacing:.3em;color:var(--ink-60);}
+  h1{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+     font-size:46px;line-height:1.36;letter-spacing:.004em;font-weight:400;color:var(--ink);}
+  h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+  h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:var(--red);opacity:.92;}
+
+  .notes{margin-top:44px;border-top:1.5px solid var(--blue);}
+  .nt{display:grid;grid-template-columns:44px 1fr;column-gap:20px;align-items:start;
+      padding:22px 2px;border-bottom:1px solid var(--rule);}
+  .badge{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);
+         display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+         font-family:Futura,"Avenir Next",sans-serif;font-size:15px;margin-top:2px;}
+  .badge.r{border-color:var(--red);color:var(--red);}
+  .nt .t{display:block;font-size:23px;letter-spacing:.02em;color:var(--ink-80);}
+  .nt .t b{font-weight:600;color:var(--blue);}
+  .nt .t b.r{color:var(--red);}
+  .nt .s{display:block;margin-top:9px;font-size:16px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  /* 五主題對照 */
+  .themes{margin-top:30px;}
+  .themes .hd{font-size:12.5px;letter-spacing:.3em;color:var(--blue);margin-bottom:14px;}
+  .themes .g{display:grid;grid-template-columns:repeat(5,1fr);column-gap:20px;}
+  .th{border-top:2px solid var(--blue);padding-top:11px;}
+  .th .k{font-size:17px;letter-spacing:.06em;color:var(--blue);font-weight:600;}
+  .th .s{margin-top:7px;font-size:13px;line-height:1.56;letter-spacing:.01em;color:var(--ink-60);}
+
+  .caliber{margin-top:28px;display:flex;align-items:flex-start;gap:16px;
+           border-left:3px solid var(--red);padding:2px 0 2px 16px;}
+  .caliber .k{font-size:12.5px;letter-spacing:.24em;color:var(--red);white-space:nowrap;padding-top:3px;}
+  .caliber .t{font-size:15.5px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  /* 手機 */
+  .rgrp{position:absolute;left:1100px;top:130px;width:560px;height:894px;z-index:2;
+        transform:scale(.925);transform-origin:50% 0;}
+  .phone{position:absolute;left:78px;top:0;width:428px;height:894px;z-index:2;
+         background:#241F18;border-radius:46px;padding:14px;
+         box-shadow:0 8px 26px rgba(50,38,18,.30);}
+  .screen{position:relative;width:400px;height:866px;border-radius:34px;overflow:hidden;
+          background:var(--app-bg);color:var(--app-ink);}
+
+  .sbar{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+  .sig{display:flex;align-items:flex-end;gap:2.5px;}
+  .sig i{display:block;width:3px;background:var(--app-ink);opacity:.72;}
+  .sig i:nth-child(1){height:4px;} .sig i:nth-child(2){height:6px;}
+  .sig i:nth-child(3){height:8px;} .sig i:nth-child(4){height:10px;}
+  .bat{width:22px;height:11px;border:1.2px solid var(--app-ink);opacity:.72;position:relative;border-radius:2px;}
+  .bat::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:12px;background:var(--app-ink);}
+  .bat::before{content:"";position:absolute;right:-3.5px;top:3px;bottom:3px;width:2px;background:var(--app-ink);}
+
+  .abar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+        border-bottom:1px solid var(--app-line);}
+  .abar .t{font-size:19px;letter-spacing:.06em;font-weight:600;color:var(--app-ink);}
+  .abar .s{font-size:12px;letter-spacing:.2em;color:var(--app-ink60);}
+
+  /* 結局條件總覽 */
+  .ending{margin:16px 20px 0;border:1.5px solid var(--blue);background:var(--app-card);}
+  .ending .et{background:var(--blue);color:#F7F2E6;padding:8px 14px;font-size:13px;letter-spacing:.18em;}
+  .ending .eb{padding:14px;display:flex;align-items:center;gap:14px;}
+  .ending .eb .tx{flex:1;}
+  .ending .eb .tx .a{font-size:15.5px;line-height:1.5;letter-spacing:.02em;color:var(--app-ink);}
+  .ending .eb .tx .a b{color:var(--blue);font-weight:600;}
+  .ending .eb .tx .s{margin-top:7px;font-size:11.5px;line-height:1.5;letter-spacing:.02em;color:var(--app-ink60);}
+  .ending .eb .v{text-align:right;flex:none;}
+  .ending .eb .v .n{font-family:Futura,"Avenir Next",sans-serif;font-size:38px;line-height:.9;color:var(--blue);}
+  .ending .eb .v .n s{text-decoration:none;font-size:20px;color:var(--app-ink60);}
+  .ending .eb .v .u{margin-top:5px;font-size:10.5px;letter-spacing:.12em;color:var(--app-ink60);}
+
+  /* 五主題列 */
+  .list{margin:16px 20px 0;}
+  .list .lhd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;}
+  .list .lhd .k{font-size:12px;letter-spacing:.22em;color:var(--app-ink60);}
+  .list .lhd .r{font-size:11px;letter-spacing:.12em;color:var(--red);}
+  .row{padding:15px 0;border-bottom:1px solid var(--app-line);}
+  .row:last-child{border-bottom:none;}
+  .row .top{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;}
+  .row .top .nm{font-size:15.5px;letter-spacing:.06em;color:var(--app-ink);font-weight:600;}
+  .row .top .tag{font-size:10px;letter-spacing:.12em;padding:2px 7px;
+                 border:1px solid var(--blue);color:var(--blue);}
+  .row .top .tag.done{background:var(--blue);color:#F7F2E6;}
+  .row .top .tag.cur{border-color:var(--red);color:var(--red);}
+  .row .top .sc{margin-left:auto;font-family:Futura,"Avenir Next",sans-serif;
+                font-size:14px;letter-spacing:.06em;color:var(--blue);}
+  .row .top .sc s{text-decoration:none;font-size:11px;color:var(--app-ink60);}
+  .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;}
+  .cl{height:24px;}
+  .cl.on{background:var(--blue);}
+  .cl.off{border:1.5px dashed var(--red);background:rgba(150,64,44,.06);}
+
+  /* 氣味碎片 */
+  .scent{margin:20px 20px 0;border-left:3px solid var(--blue);background:rgba(28,74,88,.05);padding:13px 13px;}
+  .scent .k{font-size:11px;letter-spacing:.18em;color:var(--blue);margin-bottom:5px;}
+  .scent .t{font-size:12.5px;line-height:1.56;letter-spacing:.02em;color:var(--app-ink60);}
+
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--app-card);
+        border-top:1px solid var(--app-line);display:grid;grid-template-columns:repeat(4,1fr);}
+  .tab{position:relative;display:flex;align-items:center;justify-content:center;
+       font-size:13px;letter-spacing:.1em;color:var(--app-ink60);}
+  .tab.on{color:var(--blue);font-weight:600;}
+  .tab.on::before{content:"";position:absolute;left:26px;right:26px;top:0;height:2px;background:var(--blue);}
+
+  .pin{position:absolute;z-index:4;width:34px;height:34px;border-radius:50%;
+       display:flex;align-items:center;justify-content:center;background:var(--paper-lt);
+       font-family:Futura,"Avenir Next",sans-serif;font-size:15px;
+       border:1.5px solid var(--blue);color:var(--blue);}
+  .pin.r{border-color:var(--red);color:var(--red);}
+  .pin::after{content:"";position:absolute;left:100%;top:50%;width:22px;height:1px;background:currentColor;opacity:.55;}
+  .p1{left:22px;top:166px;} .p2{left:22px;top:390px;} .p3{left:22px;top:682px;}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選簡報　附錄</div>
+    <div class="num">收 集 世 界 ・ 五 種 島 嶼 記 憶</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="lcol">
+    <div class="kicker">
+      <span class="big">MOCKUP 03</span>
+      <span class="lbl">遊 戲 任 務 介 面 ・ 圖 鑑 頁</span>
+    </div>
+
+    <h1>收集機制本身，<span class="hl">就是主題論證</span>。</h1>
+
+    <div class="notes">
+      <div class="nt">
+        <span class="badge">01</span>
+        <span>
+          <span class="t"><b>結局條件是「五主題核心記憶全數尋回」</b></span>
+          <span class="s">九軌是收集地圖，不是通關清單——玩家不必走完九條路線，但每一條都讓島犬的身世更完整。集滿五主題核心記憶即觸發結局。</span>
+        </span>
+      </div>
+      <div class="nt">
+        <span class="badge r">02</span>
+        <span>
+          <span class="t">每個主題都留著<b class="r">同樣的兩成缺口</b></span>
+          <span class="s">圖鑑沿用全簿語言：藍色實色格＝日常養成可完成；紅色虛線格＝核心記憶，只能在真實鐵道核銷。此語言與簡報第 5 頁碎片卡完全共用。</span>
+        </span>
+      </div>
+      <div class="nt">
+        <span class="badge">03</span>
+        <span>
+          <span class="t"><b>核心記憶不可合成、不可轉讓、不可兌換</b></span>
+          <span class="s">重複的日常碎片可合成升級或兌換裝飾內容以防數值通膨；核心記憶必須親自抵達——身世由親歷組成，這是主題，不是市場。</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="themes">
+      <div class="hd">五 種 島 嶼 記 憶 ・ 內 容 模 組</div>
+      <div class="g">
+        <div class="th"><div class="k">土地</div><div class="s">山林、聚落與島嶼最初的記憶。</div></div>
+        <div class="th"><div class="k">海洋</div><div class="s">航海、港口與跨文化相遇。</div></div>
+        <div class="th"><div class="k">產業</div><div class="s">礦、糖與勞動的歲月。</div></div>
+        <div class="th"><div class="k">遷徙</div><div class="s">離鄉、返鄉與世代記憶。</div></div>
+        <div class="th"><div class="k">共生</div><div class="s">現代城市、多元與混血。</div></div>
+      </div>
+    </div>
+
+    <div class="caliber">
+      <span class="k">口 徑 說 明</span>
+      <span class="t">介面為設計示意，非開發完成品。畫面中的收集進度為機制示意，不代表任何實測數據或玩家實績。路線層採世界觀名稱，真實軌道系統與站名於選線定案後替換。</span>
+    </div>
+  </div>
+
+  <div class="rgrp">
+  <div class="pin p1">01</div>
+  <div class="pin r p2">02</div>
+  <div class="pin p3">03</div>
+
+  <!-- 手機 -->
+  <div class="phone">
+    <div class="screen">
+
+      <div class="sbar">
+        <span class="sig"><i></i><i></i><i></i><i></i></span>
+        <span class="bat"></span>
+      </div>
+
+      <div class="abar">
+        <span class="t">島犬圖鑑</span>
+        <span class="s">五 主 題</span>
+      </div>
+
+      <div class="ending">
+        <div class="et">結 局 條 件</div>
+        <div class="eb">
+          <div class="tx">
+            <div class="a">五種記憶主題的<b>核心記憶全數尋回</b></div>
+            <div class="s">九軌是收集地圖，不是通關清單——不必走完九條路線。</div>
+          </div>
+          <div class="v">
+            <div class="n">2<s> / 5</s></div>
+            <div class="u">主 題 已 達 成</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="list">
+        <div class="lhd">
+          <span class="k">主 題 收 集 進 度</span>
+          <span class="r">虛 線 格 ＝ 只 能 在 現 場</span>
+        </div>
+
+        <div class="row">
+          <div class="top"><span class="nm">土地</span><span class="tag done">核心已尋回</span><span class="sc">10<s> / 10</s></span></div>
+          <div class="cells">
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="top"><span class="nm">海洋</span><span class="tag">日常已滿</span><span class="sc">8<s> / 10</s></span></div>
+          <div class="cells">
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl off"></span><span class="cl off"></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="top"><span class="nm">產業</span><span class="tag done">核心已尋回</span><span class="sc">10<s> / 10</s></span></div>
+          <div class="cells">
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="top"><span class="nm">遷徙</span><span class="tag cur">現場任務中</span><span class="sc">8<s> / 10</s></span></div>
+          <div class="cells">
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl off"></span><span class="cl off"></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="top"><span class="nm">共生</span><span class="tag">日常已滿</span><span class="sc">8<s> / 10</s></span></div>
+          <div class="cells">
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl on"></span>
+            <span class="cl on"></span><span class="cl on"></span><span class="cl on"></span><span class="cl off"></span><span class="cl off"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scent">
+        <div class="k">氣 味 碎 片 ・ 站 外</div>
+        <div class="t">核心記憶完成後，島犬會在站外聞到氣味殘影，帶玩家走進市場、老街與商圈。</div>
+      </div>
+
+      <div class="tabs">
+        <span class="tab">記憶線</span>
+        <span class="tab on">圖鑑</span>
+        <span class="tab">島犬</span>
+        <span class="tab">我的</span>
+      </div>
+
+    </div>
+  </div>
+
+  </div>
+
+  <div class="foot">
+    <div class="tag">附　錄</div>
+    <div class="fr">
+      <span class="stampnote">設 計 示 意 ・ 非 實 績</span>
+      <span class="pg">A3<s>／A5</s></span>
+    </div>
+  </div>
+  <div class="grain"></div>
+</div>
+</body>
+</html>

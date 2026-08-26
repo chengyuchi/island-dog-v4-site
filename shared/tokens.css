@@ -1,0 +1,135 @@
+/* ============================================================
+   shared/tokens.css
+   自 _v4/pages/頁01.html 抽出的 design tokens 與共用字體堆疊，
+   併入《動效規格.md》§0 全域動效 tokens 與 §6 reduced-motion 降級。
+
+   用途：站體外殼（入口頁、簡報外框、情境模擬、三站戲劇場）。
+   注意：deck/pages/ 內 23 份簡報頁保有各自的內嵌 <style>，是獨立文件，
+        本檔不影響、也不得影響 iframe 內的頁面本身。
+   ============================================================ */
+
+:root{
+  /* ---- 紙張／墨色 ---- */
+  --paper:#EEE4CE;
+  --paper-d:#E5D9BE;
+  --paper-lt:#F4ECD5;
+  --ink:#191713;
+  --ink-80:#332E25;
+  --ink-60:#5B5346;
+  --ink-40:#8A8071;
+
+  /* ---- 墨綠（結構／已完成）---- */
+  --blue:#1C4A58;
+  --blue-lt:#2E6B7B;
+  --blue-pale:#9DB4BC;
+
+  /* ---- 硬票紅棕（強調／未完成）---- */
+  --red:#96402C;
+  --red-lt:#B5644E;
+
+  /* ---- 線條 ---- */
+  --rule:#C0AE8B;
+  --rule-lt:#D6C8A9;
+  --rule-d:#A08D68;
+
+  /* ---- 票面 ---- */
+  --ticket:#DCC694;
+  --ticket-lt:#F4ECD5;
+
+  /* ---- App 內（附A1–A3 手機框沿用）---- */
+  --app-bg:#F7F2E6;
+  --app-card:#FDFAF2;
+  --app-ink:#1E1A14;
+  --app-ink60:#6A6153;
+  --app-line:#DED3B8;
+
+  /* ---- 版面度量（1920×1080 基準）---- */
+  --M:80px;
+  --T:74px;
+  --B:52px;
+  --G:54px;
+  --W:1760px;
+
+  /* ---- 字體堆疊 ---- */
+  --font-sans:"PingFang TC","Heiti TC",sans-serif;
+  --font-display:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+  --font-num:Futura,"Avenir Next",sans-serif;
+  --font-seal:"Libian TC","Baoli TC","Kaiti TC",serif;
+
+  /* ============================================================
+     動效 tokens（動效規格.md §0）
+     所有動畫只准引用這些變數，不得寫死數值。
+     ============================================================ */
+  /* 時長 */
+  --d-fast:140ms;   /* 狀態切換：chip、缺角、亮起 */
+  --d-base:180ms;   /* 浮層淡入、hover */
+  --d-slow:260ms;   /* 翻頁、戳章 */
+  --d-line:400ms;   /* 劇場單行台詞 */
+  --d-flip:520ms;   /* 3D 翻面 */
+  --d-fill:900ms;   /* 進度條填充 */
+  --d-scan:1200ms;  /* 核銷掃描 */
+  --d-move:420ms;   /* 場景橫移（§2-2）*/
+  --d-pulse:1600ms; /* 紅虛線缺口脈動（§4-2）*/
+  /* 緩動 */
+  --ease-out:cubic-bezier(.22,.61,.36,1);   /* 進場預設 */
+  --ease-inout:cubic-bezier(.4,0,.2,1);     /* 位移／場景橫移 */
+  --ease-stamp:cubic-bezier(.2,1.5,.4,1);   /* 戳章／剪票，全站唯一允許 overshoot */
+  /* linear 只准用於 opacity 與掃描線位移 */
+
+  /* ---- 站體外殼（簡報舞台底色與 chrome）---- */
+  --shell-bg:#14100C;
+  --shell-chrome:#1E1913;
+  --shell-line:rgba(220,198,148,.28);
+  --shell-text:#E3D8BE;
+  --shell-text-dim:rgba(227,216,190,.58);
+}
+
+/* ============================================================
+   §6-1 全域降級：偵測到 prefers-reduced-motion 就在 <body> 掛 .no-motion，
+   一條規則全滅。engine.js 負責掛 class（亦可手動切換）。
+   ============================================================ */
+.no-motion *,.no-motion *::before,.no-motion *::after{
+  transition-duration:0ms !important;
+  animation-duration:0ms !important;
+  animation-iteration-count:1 !important;
+  transform:none !important;
+}
+.no-motion .grain{display:none;}          /* 顆粒層一併關閉 */
+
+/* §6-1 要點 1：凡靠 transform 定位／定角的元素，於 .no-motion 下補回終態值。
+   以下逐一列出全站所有這類元素，避免 transform:none 把版面打散。 */
+.no-motion .fit-stage{transform:translate(-50%,-50%) scale(var(--scale,1)) !important;}
+.no-motion .rgrp{transform:scale(.925) !important;}          /* 手機框整組等比縮放 */
+.no-motion .g-stamp,
+.no-motion .gate:hover .g-stamp,
+.no-motion .gate:focus-visible .g-stamp,
+.no-motion .gate.is-cut .g-stamp{transform:rotate(-9deg) !important;}
+.no-motion .sim-stamp{transform:rotate(-9deg) !important;}   /* 到站任務頁「到着」章 */
+.no-motion .dex-stamp{transform:rotate(-9deg) !important;}   /* 圖鑑頁落定章 */
+.no-motion .tick::after{transform:rotate(-45deg) !important;}/* 核銷勾記 */
+.no-motion .kicker .sep{transform:translateY(-6px) !important;}
+.no-motion .bar .on{transform:scaleX(.8) !important;}        /* 進度條終態 */
+
+/* §6-1 要點 2：無限循環類（紅虛線脈動）不能只靠歸零，另補靜態終態。 */
+.no-motion .bar .off{opacity:1 !important;animation:none !important;}
+
+/* ---- 外殼共用重置 ---- */
+.shell-reset,
+.shell-reset *{margin:0;padding:0;box-sizing:border-box;}
+
+/* ---- 1920×1080 舞台等比置中縮放（三模式與入口頁共用）----
+   類名刻意用 .fit-wrap／.fit-stage，避開各設計稿既有的 .stage／.slide 命名，
+   讓設計稿版面樣式原封不動搬進來也不會互相覆蓋。 */
+.fit-wrap{position:relative;overflow:hidden;}
+.fit-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+           transform-origin:50% 50%;
+           transform:translate(-50%,-50%) scale(var(--scale,1));}
+
+/* ---- 站體常駐聲明標示 ---- */
+.standing-note{
+  display:inline-flex;align-items:center;gap:10px;
+  border:1px solid var(--red);padding:5px 14px;
+  font-family:var(--font-sans);
+}
+.standing-note i{font-style:normal;width:5px;height:5px;background:var(--red);display:block;flex:none;}
+.standing-note span{font-size:12.5px;letter-spacing:.14em;color:var(--red);}

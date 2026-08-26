@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>M4 B2B 成效儀表板示意</title>
+<style>
+  :root{
+    --paper:#EEE4CE; --paper-d:#E5D9BE; --paper-lt:#F4ECD5;
+    --ink:#191713; --ink-80:#332E25; --ink-60:#5B5346; --ink-40:#8A8071;
+    --blue:#1C4A58; --blue-lt:#2E6B7B;
+    --red:#96402C; --red-lt:#B5644E;
+    --rule:#C0AE8B; --rule-lt:#D6C8A9; --rule-d:#A08D68;
+    --lock:#8A8071;
+    --M:80px; --T:74px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:1920px;height:1080px;overflow:hidden;}
+  body{background:var(--paper);font-family:"PingFang TC","Heiti TC",sans-serif;
+       color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .slide{position:relative;width:1920px;height:1080px;padding:var(--T) var(--M) 0;}
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+
+  .head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;}
+  .head .mark{font-size:14px;letter-spacing:.26em;color:var(--blue);font-weight:600;}
+  .head .num{font-size:13.5px;letter-spacing:.38em;color:var(--ink-60);}
+  .dblrule{position:relative;z-index:2;height:5px;border-top:2px solid var(--blue);border-bottom:1px solid var(--rule);}
+  .ticks{position:relative;z-index:2;height:11px;
+    background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 110px);}
+
+  .body{position:relative;z-index:2;padding-top:34px;}
+
+  .kicker{display:flex;align-items:baseline;gap:16px;margin-bottom:15px;}
+  .kicker .big{font-family:Futura,"Avenir Next",sans-serif;font-size:22px;letter-spacing:.16em;color:var(--red);}
+  .kicker .lbl{font-size:13px;letter-spacing:.3em;color:var(--ink-60);}
+
+  .titlerow{display:flex;align-items:flex-end;justify-content:space-between;}
+  h1{font-family:"Apple LiGothic","Heiti TC","PingFang TC",sans-serif;
+     font-size:44px;line-height:1.36;letter-spacing:.004em;font-weight:400;color:var(--ink);}
+  h1 .hl{color:var(--red);position:relative;white-space:nowrap;}
+  h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:var(--red);opacity:.92;}
+  .flag{font-size:14px;letter-spacing:.16em;color:var(--red);border:1px solid var(--red);
+        padding:7px 15px;background:var(--paper-lt);white-space:nowrap;margin-bottom:6px;}
+
+  /* ---- 數值佔位 ---- */
+  .ph{display:inline-flex;align-items:center;justify-content:center;min-width:104px;height:32px;
+      border:1px dashed var(--rule-d);background:rgba(120,104,72,.09);
+      font-family:Futura,"Avenir Next",sans-serif;font-size:16px;letter-spacing:.16em;color:var(--ink-40);}
+  .ph.sm{min-width:78px;height:27px;font-size:14px;}
+  .dash{font-family:Futura,"Avenir Next",sans-serif;font-size:17px;color:var(--ink-40);letter-spacing:.1em;}
+
+  /* ---- 六步漏斗事件軸 ---- */
+  .funnel{margin-top:30px;}
+  .fhd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .fhd .t{font-size:13px;letter-spacing:.3em;color:var(--blue);}
+  .fhd .s{font-size:11.5px;letter-spacing:.18em;color:var(--ink-40);}
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);column-gap:30px;}
+  .step{position:relative;border-top:2px solid var(--blue);padding-top:11px;}
+  .step .n{font-family:Futura,"Avenir Next",sans-serif;font-size:15px;color:var(--red);letter-spacing:.08em;}
+  .step .t{margin-top:5px;font-size:18px;letter-spacing:.03em;color:var(--ink-80);}
+  .step .m{margin-top:4px;font-size:12.5px;letter-spacing:.02em;color:var(--ink-60);}
+  .step .val{margin-top:11px;}
+  .step .lo{margin-top:8px;display:flex;align-items:baseline;gap:8px;
+            font-size:11.5px;letter-spacing:.12em;color:var(--red);}
+  .step::after{content:"";position:absolute;right:-30px;top:-2px;width:30px;height:2px;
+               background-image:repeating-linear-gradient(to right,var(--blue-lt) 0 7px,transparent 7px 13px);}
+  .step:last-child::after{display:none;}
+  .loop{position:relative;margin-top:13px;height:22px;}
+  .loop .ln{position:absolute;left:0;right:0;top:11px;height:0;border-top:1px dashed var(--red);opacity:.75;}
+  .loop .ar{position:absolute;left:0;top:6px;border-right:9px solid var(--red);
+            border-top:5px solid transparent;border-bottom:5px solid transparent;opacity:.85;}
+  .loop .lb{position:absolute;left:50%;top:0;transform:translateX(-50%);background:var(--paper);
+            padding:0 14px;font-size:12px;letter-spacing:.18em;color:var(--red);}
+
+  /* ---- 兩本帳 ---- */
+  .books{margin-top:34px;display:grid;grid-template-columns:1fr 54px 1fr;}
+  .bk{position:relative;}
+  .bk .cap{display:flex;align-items:center;gap:14px;padding:12px 22px;}
+  .bk1 .cap{background:var(--blue);}
+  .bk2 .cap{background:var(--red);}
+  .bk .cap .t{color:var(--paper-lt);font-size:18px;letter-spacing:.12em;}
+  .bk .cap .s{color:rgba(244,236,213,.80);font-size:12px;letter-spacing:.2em;margin-left:auto;}
+  .bk .rows{border:1px solid var(--rule);border-top:none;background:var(--paper-lt);}
+  .bk .rw{display:flex;align-items:center;gap:16px;padding:12px 22px;border-bottom:1px solid var(--rule);}
+  .bk .rw:last-child{border-bottom:none;}
+  .bk .rw .k{font-size:17px;letter-spacing:.02em;color:var(--ink-80);}
+  .bk .rw .v{margin-left:auto;}
+
+  /* 第二本帳：灰階鎖定 */
+  .bk2 .rows{background:rgba(120,104,72,.07);position:relative;}
+  .bk2 .rows::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(45deg, rgba(120,104,72,.10) 0 6px, transparent 6px 16px);}
+  .bk2 .rw{opacity:.62;}
+  .bk2 .rw .k{color:var(--lock);}
+  .bk2 .lockbar{position:relative;z-index:2;margin:0;padding:13px 22px;
+                border-top:2px dashed var(--red);background:var(--paper-lt);
+                display:flex;align-items:flex-start;gap:12px;}
+  .bk2 .lockbar i{font-style:normal;width:6px;height:6px;background:var(--red);display:block;margin-top:7px;flex:none;}
+  .bk2 .lockbar span{font-size:14px;line-height:1.58;letter-spacing:.02em;color:var(--red);}
+  .lockchip{font-size:10.5px;letter-spacing:.14em;color:var(--red);
+            border:1px solid var(--red);padding:3px 9px;background:var(--paper-lt);opacity:1;}
+
+  .divider{position:relative;}
+  .divider .ln{position:absolute;left:50%;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--red);opacity:.85;}
+  .divider .lb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+               background:var(--paper);padding:18px 3px;writing-mode:vertical-rl;white-space:nowrap;
+               font-size:14px;font-weight:600;letter-spacing:.32em;color:var(--red);}
+
+  .footnote{position:absolute;left:var(--M);right:var(--M);bottom:106px;z-index:2;
+            display:flex;align-items:flex-start;gap:16px;border-left:3px solid var(--red);padding:2px 0 2px 16px;}
+  .footnote .k{font-size:12.5px;letter-spacing:.24em;color:var(--red);white-space:nowrap;padding-top:3px;}
+  .footnote .t{font-size:15.5px;line-height:1.62;letter-spacing:.03em;color:var(--ink-60);}
+
+  .foot{position:absolute;left:var(--M);right:var(--M);bottom:52px;z-index:2;
+        display:flex;align-items:flex-end;justify-content:space-between;
+        border-top:1.5px solid var(--blue);padding-top:13px;}
+  .tag{background:var(--blue);color:var(--paper);font-size:16px;letter-spacing:.34em;padding:7px 20px 7px 24px;}
+  .marks{display:flex;gap:12px;align-items:center;}
+  .mark2{font-size:15px;letter-spacing:.16em;color:var(--red);border:1px solid var(--red);
+         padding:7px 16px;background:var(--paper-lt);}
+  .foot .fr{display:flex;align-items:center;gap:18px;}
+  .foot .pg{font-family:Futura,"Avenir Next",sans-serif;font-size:32px;line-height:1;
+            color:var(--blue);letter-spacing:.04em;}
+  .foot .pg s{text-decoration:none;font-size:19px;color:var(--ink-40);letter-spacing:.02em;}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="head">
+    <div class="mark">島犬神隊友　決選簡報　附錄</div>
+    <div class="num">一 條 漏 斗 ・ B 2 B 成 效 服 務</div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="ticks"></div>
+
+  <div class="body">
+    <div class="kicker">
+      <span class="big">MOCKUP 04</span>
+      <span class="lbl">B 2 B 成 效 儀 表 板 ・ 介 面 示 意</span>
+    </div>
+
+    <div class="titlerow">
+      <h1>客戶看到的不只是數字，<span class="hl">還有哪些數字不能填</span>。</h1>
+      <span class="flag">介 面 示 意 ・ 數 值 非 實 測</span>
+    </div>
+
+    <!-- 六步漏斗事件軸 -->
+    <div class="funnel">
+      <div class="fhd">
+        <span class="t">六 步 轉 換 閉 環 ・ 事 件 軸</span>
+        <span class="s">欄 位 為 設 計 中 之 儀 表 板 規 格 ； 所 有 數 值 待 M V P 量 測</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">01</div><div class="t">日常養成</div>
+          <div class="m">任務曝光人數</div>
+          <div class="val"><span class="ph">▁▁▁▁</span></div>
+          <div class="lo">領取率 <span class="dash">—</span></div>
+        </div>
+        <div class="step">
+          <div class="n">02</div><div class="t">達到 80%</div>
+          <div class="m">缺口達成人數</div>
+          <div class="val"><span class="ph">▁▁▁▁</span></div>
+          <div class="lo">流失 <span class="dash">—</span></div>
+        </div>
+        <div class="step">
+          <div class="n">03</div><div class="t">選擇路線</div>
+          <div class="m">路線頁瀏覽數</div>
+          <div class="val"><span class="ph">▁▁▁▁</span></div>
+          <div class="lo">流失 <span class="dash">—</span></div>
+        </div>
+        <div class="step">
+          <div class="n">04</div><div class="t">票券／任務</div>
+          <div class="m">活動碼領取・票券訂單</div>
+          <div class="val"><span class="ph">▁▁▁▁</span></div>
+          <div class="lo">歸因窗 <span class="dash">—</span></div>
+        </div>
+        <div class="step">
+          <div class="n">05</div><div class="t">現場解鎖</div>
+          <div class="m">有效核銷人次（去重）</div>
+          <div class="val"><span class="ph">▁▁▁▁</span></div>
+          <div class="lo">多站完成率 <span class="dash">—</span></div>
+        </div>
+        <div class="step">
+          <div class="n">06</div><div class="t">分享再進場</div>
+          <div class="m">官方標籤貼文與互動</div>
+          <div class="val"><span class="ph">▁▁▁▁</span></div>
+          <div class="lo">再進場 <span class="dash">—</span></div>
+        </div>
+      </div>
+      <div class="loop">
+        <div class="ln"></div><div class="ar"></div>
+        <div class="lb">開 啟 下 一 段 記 憶</div>
+      </div>
+    </div>
+
+    <!-- 兩本帳 -->
+    <div class="books">
+      <div class="bk bk1">
+        <div class="cap"><span class="t">第一本帳｜可直接報告</span><span class="s">系 統 即 可 查 核</span></div>
+        <div class="rows">
+          <div class="rw"><span class="k">任務啟動數</span><span class="v"><span class="ph sm">▁▁▁</span></span></div>
+          <div class="rw"><span class="k">活動碼點擊・訂單</span><span class="v"><span class="ph sm">▁▁▁</span></span></div>
+          <div class="rw"><span class="k">票券與站點核銷數</span><span class="v"><span class="ph sm">▁▁▁</span></span></div>
+          <div class="rw"><span class="k">指定時段有效完成數</span><span class="v"><span class="ph sm">▁▁▁</span></span></div>
+          <div class="rw"><span class="k">路線完成率</span><span class="v"><span class="ph sm">▁▁▁</span></span></div>
+          <div class="rw"><span class="k">官方標籤貼文與互動</span><span class="v"><span class="ph sm">▁▁▁</span></span></div>
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="ln"></div>
+        <div class="lb">絕 不 混 用</div>
+      </div>
+
+      <div class="bk bk2">
+        <div class="cap"><span class="t">第二本帳｜需實驗設計才能證明</span><span class="s">未 解 鎖</span></div>
+        <div class="rows">
+          <div class="rw"><span class="k">因遊戲新增的乘客</span><span class="v"><span class="dash">—</span></span></div>
+          <div class="rw"><span class="k">相較自然客流的增量</span><span class="v"><span class="dash">—</span></span></div>
+          <div class="rw"><span class="k">尖峰移轉淨效果</span><span class="v"><span class="dash">—</span></span></div>
+          <div class="rw"><span class="k">地方消費因果提升</span><span class="v"><span class="dash">—</span></span></div>
+          <div class="rw"><span class="k">全案投資報酬率</span><span class="v"><span class="dash">—</span></span></div>
+          <div class="lockbar">
+            <i></i>
+            <span>需活動前基準、比較組或專屬促銷碼設計方可填寫；未通過實驗設計前，本欄一律留白，不以第一本帳數字推估。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <span class="k">口 徑 說 明</span>
+    <span class="t">本圖為儀表板欄位設計示意，非系統截圖；所有數值以「▁▁」與「—」佔位，非實測資料。第一本帳可直接報告並寫入驗收；第二本帳未具備對照設計前不得使用「新增／帶來／提升」等用詞。</span>
+  </div>
+
+  <div class="foot">
+    <div class="tag">附　錄</div>
+    <div class="fr">
+      <div class="marks">
+        <span class="mark2">數 值 非 實 測</span>
+        <span class="mark2">設 計 示 意 ・ 非 實 績</span>
+      </div>
+      <span class="pg">A4<s>／A5</s></span>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+</body>
+</html>
